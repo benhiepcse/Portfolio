@@ -1,0 +1,10 @@
+# Lê Võ Nghĩa Hiệp — Portfolio
+
+This site is the bilingual project portfolio of Lê Võ Nghĩa Hiệp, a Computer Engineering student at HCMUT building toward deep learning, computer vision, and vision-language systems.
+
+## Main sections
+
+- Project archive
+- Direction and evidence
+- Education
+- Contact
