@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import App from '../App';
 
 describe('Portfolio baseline setup', () => {
-  it('renders the application shell and includes public/main.pdf', () => {
-    const pdfPath = resolve(process.cwd(), 'public/main.pdf');
+  it('renders the application shell and includes the current CV', () => {
+    const pdfPath = resolve(process.cwd(), 'public/resume.pdf');
     expect(existsSync(pdfPath)).toBe(true);
     expect(statSync(pdfPath).size).toBeGreaterThan(1000);
     render(<App />);
