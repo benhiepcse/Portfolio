@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Download, Github, Mail, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Download, Github, Mail, MapPin, Phone, Linkedin, Award } from 'lucide-react';
 import { PerceptionScene } from './components/PerceptionScene';
 import { ProjectArtifact } from './components/ProjectArtifact';
 import { copy, profile, projects, type Locale } from './data/portfolio';
@@ -46,7 +46,7 @@ export function App() {
             <h1>{locale === 'en' ? "Hi, I’m " : 'Xin chào, mình là '}{profile.name}.</h1>
             <p className="target-role">{locale === 'en' ? 'Aspiring AI Engineer' : 'Định hướng kỹ sư AI'}</p>
             <p className="intro">{locale === 'en' ? 'Deep Learning · Computer Vision · Vision-Language Models' : 'Học sâu · Thị giác máy tính · Mô hình thị giác–ngôn ngữ'}</p>
-            <p>{locale === 'en' ? 'I’m interested in how robots use vision and language to choose their next action.' : 'Tôi quan tâm đến cách robot dùng hình ảnh và ngôn ngữ để chọn hành động tiếp theo.'}</p>
+            <p>{locale === 'en' ? 'Building intelligent systems that perceive, understand, and interact with the physical world.' : 'Xây dựng hệ thống thông minh có thể cảm nhận, hiểu và tương tác với thế giới vật lý.'}</p>
             <div className="hero-actions">
               <a className="button primary" href="#projects">{t.projectsCta}<ArrowDown aria-hidden="true" /></a>
               <a className="button secondary" href={`${import.meta.env.BASE_URL}resume.pdf`} download>{t.cvCta}<Download aria-hidden="true" /></a>
@@ -54,7 +54,7 @@ export function App() {
             </div>
             <dl className="quick-facts"><div><dt>{t.facts[0]}</dt><dd>DL · CV · VLM</dd></div><div><dt>{t.facts[1]}</dt><dd>Ho Chi Minh City</dd></div><div><dt>{t.facts[2]}</dt><dd>HCMUT · 3.4/4.0</dd></div></dl>
           </div>
-          <PerceptionScene label={t.sceneLabel} hint={t.sceneHint} />
+          <PerceptionScene />
         </section>
 
         <section className="page bio">
@@ -64,7 +64,7 @@ export function App() {
           <p>{locale === 'en' ? 'I want to study how robots ground language in what their cameras see, then use that understanding to choose an action.' : 'Tôi muốn nghiên cứu cách robot liên kết ngôn ngữ với hình ảnh từ camera để lựa chọn hành động.'}</p>
         </section>
         <section className="section page" id="projects">
-          <header className="section-heading"><div><p>{locale === 'en' ? 'Planned studies' : 'Đề tài dự kiến'}</p><h2>{locale === 'en' ? 'Featured AI Projects' : 'Dự án AI tiêu biểu'}</h2></div><p>{locale === 'en' ? 'Three project ideas for my next stage of study.' : 'Ba ý tưởng cho giai đoạn học tập tiếp theo.'}</p></header>
+          <header className="section-heading"><div><p>{locale === 'en' ? 'Planned studies' : 'Đề tài dự kiến'}</p><h2>{locale === 'en' ? 'Featured AI Projects' : 'Dự án AI tiêu biểu'}</h2></div><p>{locale === 'en' ? 'Future project ideas · Planned, with implementation yet to begin.' : 'Ý tưởng dự án tương lai · Dự kiến triển khai.'}</p></header>
           <ul className="planned-list">{[
             ['Real-time Object Detection & Tracking','Phát hiện và theo dõi vật thể','YOLO · PyTorch · OpenCV · ByteTrack'],
             ['Vision-Language Visual Grounding','Định vị vật thể theo mô tả','CLIP · Transformers · Hugging Face'],
@@ -99,19 +99,25 @@ export function App() {
 
         <section className="section page education" id="education">
           <header className="section-heading"><div><p>{t.academicFoundation}</p><h2>{t.education}</h2></div></header>
-          <div className="education-grid"><div><p>2024 — 2028</p><h3>Ho Chi Minh City University of Technology</h3><span>{t.degree}<br />{t.standing}</span></div><dl><div><dt>GPA</dt><dd>3.4 / 4.0</dd></div><div><dt>IELTS</dt><dd>6.0</dd></div></dl></div>
+          <div className="education-grid"><div className="university-identity"><img src={`${import.meta.env.BASE_URL}hcmut-logo.png`} alt="HCMUT" width="80" height="81" loading="lazy" /><div><p>2024 — 2028</p><h3>Ho Chi Minh City University of Technology</h3><span>{t.degree}<br />{t.standing}</span></div></div><dl><div><dt>GPA</dt><dd>3.4 / 4.0</dd></div><div><dt>{locale === 'en' ? 'Scholarships' : 'Học bổng'}</dt><dd>2</dd></div><div><dt>IELTS</dt><dd>6.0</dd></div></dl></div>
           <div className="bio"><h3>{locale === 'en' ? 'Relevant coursework' : 'Học phần liên quan'}</h3>
           <p>{locale === 'en' ? 'Linear Algebra · Mathematical Modeling · Probability and Statistics · Computer Architecture' : 'Đại số tuyến tính · Mô hình hóa toán học · Xác suất thống kê · Kiến trúc máy tính'}</p>
           <p>{locale === 'en' ? 'Upcoming course · Machine Learning' : 'Học phần dự kiến · Học máy'}</p></div>
         </section>
-        <section className="page bio"><h2>{locale === 'en' ? 'Honors & Awards' : 'Thành tích và học bổng'}</h2><h3>{t.scholarship}</h3><p>{t.semesters}</p>
+        <section className="page bio awards" id="awards"><h2>{locale === 'en' ? 'Honors & Awards' : 'Thành tích và học bổng'}</h2><div className="award-list">{['242', '243'].map(semester => <article key={semester}><Award aria-hidden="true" /><div><h3>{t.scholarship} — {locale === 'en' ? 'Type 3' : 'Loại 3'}</h3><p>{locale === 'en' ? 'Semester' : 'Học kỳ'} {semester}</p></div></article>)}</div>
         </section>
       </main>
 
       <footer className="footer page" id="contact">
         <div className="contact-copy"><p>{t.footerAvailability}</p><h2>{t.contact}</h2><span>{t.contactLead}</span></div>
-        <div className="contact-links"><a href={`mailto:${profile.email}`}><Mail aria-hidden="true" />{profile.email}</a><a href={profile.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" />github.com/benhiepcse</a><span><MapPin aria-hidden="true" />{profile.location}</span></div>
-        <div className="footer-note"><span>© 2026 {profile.name}</span><a href="#top">{t.back}<ArrowUpRight aria-hidden="true" /></a></div>
+        <div className="contact-cards">
+          <a href={`mailto:${profile.email}`}><Mail aria-hidden="true" /><h3>Email</h3><span>{profile.email}</span><ArrowUpRight aria-hidden="true" /></a>
+          <a href={profile.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /><h3>GitHub</h3><span>{locale === 'en' ? 'Explore my repositories' : 'Khám phá mã nguồn của tôi'}</span><ArrowUpRight aria-hidden="true" /></a>
+          <div><Linkedin aria-hidden="true" /><h3>LinkedIn</h3><span>{locale === 'en' ? 'Profile link coming soon' : 'Sẽ bổ sung liên kết hồ sơ'}</span></div>
+          <a href={`${import.meta.env.BASE_URL}resume.pdf`} download><Download aria-hidden="true" /><h3>Resume / CV</h3><span>{locale === 'en' ? 'Download my resume' : 'Tải hồ sơ của tôi'}</span></a>
+          <a href="tel:+84906334777"><Phone aria-hidden="true" /><h3>{locale === 'en' ? 'Phone' : 'Điện thoại'}</h3><span>0906 334 777</span><ArrowUpRight aria-hidden="true" /></a>
+          <div><MapPin aria-hidden="true" /><h3>{locale === 'en' ? 'Location' : 'Địa điểm'}</h3><span>{profile.location}</span></div>
+        </div>        <div className="footer-note"><span>© 2026 {profile.name}</span><a href="#top">{t.back}<ArrowUpRight aria-hidden="true" /></a></div>
       </footer>
     </>
   );
