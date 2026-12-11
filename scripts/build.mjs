@@ -20,13 +20,22 @@ const template = await readFile(indexPath, 'utf8');
 if (!template.includes('<div id="root"></div>')) throw new Error('dist/index.html: #root placeholder not found');
 let page = template.replace('<div id="root"></div>', `<div id="root" data-prerendered>${html}</div>`);
 
-// Inline the (small) entry stylesheet so the first paint does not wait for a second request.
-const cssLink = page.match(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/);
-if (cssLink) {
-  const file = resolve(root, 'dist', cssLink[1].replace(base ?? './', '').replace(/^\.?\//, ''));
+// Inject the intro entry ahead of the main bundle (and preload what it imports), using the manifest.
+const manifest = JSON.parse(await readFile(resolve(root, 'dist/.vite/manifest.json'), 'utf8'));
+const intro = manifest['src/intro/boot.ts'];
+if (!intro) throw new Error('manifest: src/intro/boot.ts entry missing');
+const prefix = base ?? './';
+const preloads = (intro.imports ?? []).map(key => `<link rel="modulepreload" crossorigin href="${prefix}${manifest[key].file}">`).join('');
+const introCss = (intro.css ?? []).map(file => `<link rel="stylesheet" crossorigin href="${prefix}${file}">`).join('');
+page = page.replace('<script type="module" crossorigin', `${introCss}${preloads}<script type="module" crossorigin src="${prefix}${intro.file}"></script>\n    <script type="module" crossorigin`);
+
+// Inline the entry stylesheets (main + intro) so the first paint does not wait for extra requests.
+for (const link of page.match(/<link rel="stylesheet" crossorigin href="[^"]+\.css">/g) ?? []) {
+  const href = link.match(/href="([^"]+)"/)[1];
+  const file = resolve(root, 'dist', href.replace(base ?? './', '').replace(/^\.?\//, ''));
   const css = await readFile(file, 'utf8');
-  page = page.replace(cssLink[0], `<style>${css}</style>`);
-  console.log(`Inlined ${Math.round(css.length / 1024)} KB of CSS`);
+  page = page.replace(link, `<style>${css}</style>`);
+  console.log(`Inlined ${Math.round(css.length / 1024)} KB of CSS (${href.split('/').pop()})`);
 }
 await writeFile(indexPath, page);
 await rm(ssrOut, { recursive: true, force: true });

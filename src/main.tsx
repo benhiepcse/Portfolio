@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import './fonts.css';
@@ -8,15 +8,18 @@ import App from './App';
 const container = document.getElementById('root')!;
 // The build prerenders the page into #root so text and the portrait paint before JavaScript runs.
 // React then renders the real, interactive page in place (same markup for English visitors).
-const prerendered = container.hasAttribute('data-prerendered');
-if (prerendered) document.documentElement.classList.add('prerendered');
+if (container.hasAttribute('data-prerendered')) document.documentElement.classList.add('prerendered');
 
 const root = createRoot(container);
-flushSync(() => {
-  root.render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
-if (prerendered) container.removeAttribute('data-prerendered');
+const app = (
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+if (document.documentElement.classList.contains('intro-pending')) {
+  // The page is hidden behind the intro: render in a transition so React yields to the intro's frames
+  // instead of blocking the main thread in one long task.
+  startTransition(() => root.render(app));
+} else {
+  flushSync(() => root.render(app));
+}

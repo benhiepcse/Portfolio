@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Award, Download, GraduationCap, Languages, MapPin, Sparkles } from 'lucide-react';
 import { ContactLinks, StatusChip, Toast, type ContactLink } from './components/LucianElements';
 import { GooeyMenu } from './components/GooeyMenu';
@@ -9,7 +9,7 @@ import { Coursework } from './components/Coursework';
 import { ProjectArtifact } from './components/ProjectArtifact';
 import { Portrait } from './components/Portrait';
 import { HeroBackdrop } from './components/HeroBackdrop';
-import { onIdle } from './components/motion';
+import { onIdle, whenIntroDone } from './components/motion';
 import { GridBeamBackground } from './components/GridBeamBackground';
 import { Skills3D } from './components/Skills3D';
 import { CertificatesSection } from './components/CertificatesSection';
@@ -42,16 +42,22 @@ export function App() {
   const dismissToast = useCallback(() => setToast(''), []);
   const cvHref = import.meta.env.BASE_URL + profile.cv;
 
+  // React has replaced the prerendered markup: drop the marker (also reveals the page for Vietnamese visitors).
+  useLayoutEffect(() => { document.getElementById('root')?.removeAttribute('data-prerendered'); }, []);
+
   // Motion system (GSAP ScrollTrigger + Lenis) is loaded after the first idle moment so it never delays
   // the first paint; it is skipped where matchMedia is unavailable (tests, very old browsers).
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     let dispose: (() => void) | undefined;
     let alive = true;
-    const cancel = onIdle(() => {
-      import('./motion/motionSystem').then(({ initMotion }) => { if (alive) dispose = initMotion(); });
-    }, 2500);
-    return () => { alive = false; cancel(); dispose?.(); };
+    let cancelIdle = () => {};
+    const cancelIntro = whenIntroDone(() => {
+      cancelIdle = onIdle(() => {
+        import('./motion/motionSystem').then(({ initMotion }) => { if (alive) dispose = initMotion(); });
+      }, 2500);
+    });
+    return () => { alive = false; cancelIntro(); cancelIdle(); dispose?.(); };
   }, []);
 
   useEffect(() => {

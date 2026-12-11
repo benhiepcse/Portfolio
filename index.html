@@ -15,9 +15,32 @@
         document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
         if (localStorage.getItem('portfolio-locale') === 'vi') { document.documentElement.lang = 'vi'; document.documentElement.classList.add('pre-vi'); }
       } catch (e) {}
+      // Cinematic intro: once per session, never with reduced motion or when opening a #section link.
+      try {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!sessionStorage.getItem('portfolio-intro-seen') && !reduce && !location.hash) {
+          var h = document.documentElement, nav = navigator;
+          // intro-hero-wait keeps the hero hidden until its entrance. intro-lite (same rule as qualityTier()
+          // 'low' in src/components/device.ts) selects the CSS-only intro that starts with the first frame.
+          h.classList.add('intro-pending', 'intro-hero-wait');
+          var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+          if ((coarse && window.innerWidth < 900) || (nav.hardwareConcurrency || 4) <= 4 || (nav.deviceMemory || 8) <= 4) h.classList.add('intro-lite');
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>
+    <!-- Cinematic intro overlay (static so it paints with the first frame; driven by src/intro/boot.ts). -->
+    <div id="intro" class="intro-root" role="dialog" aria-modal="true" aria-label="Lê Võ Nghĩa Hiệp" tabindex="-1">
+      <div class="intro-gl" aria-hidden="true"></div>
+      <span class="intro-orbits" aria-hidden="true"><i class="intro-orbit"></i><i class="intro-orbit"></i><i class="intro-orbit"></i></span>
+      <span class="intro-core" aria-hidden="true"></span>
+      <div class="intro-center" aria-hidden="true">
+        <svg class="intro-logo" viewBox="-2 -2 40 44"><path d="M0 0H6V34H20V40H0Z M14 0H20V28H14Z M30 0H36V40H30Z M20 14H30V20H20Z" pathLength="1"/></svg>
+        <p class="intro-name"><span class="intro-char-wrap"><span class="intro-char" style="--i:0">L</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:1">ê</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:2">&nbsp;</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:3">V</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:4">õ</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:5">&nbsp;</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:6">N</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:7">g</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:8">h</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:9">ĩ</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:10">a</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:11">&nbsp;</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:12">H</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:13">i</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:14">ệ</span></span><span class="intro-char-wrap"><span class="intro-char" style="--i:15">p</span></span></p>
+        <p class="intro-tag" data-vi="Kỹ sư AI · Thị giác máy tính · Nhận thức robot">AI Engineering · Computer Vision · Robot Perception</p>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

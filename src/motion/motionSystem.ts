@@ -48,7 +48,18 @@ export function initMotion(): () => void {
       lenis.scrollTo(targetY(target), { duration: 1 });
     };
     document.addEventListener('click', onClick);
+    // Hold smooth scrolling while the intro covers the page.
+    const html = document.documentElement;
+    let introWatch: MutationObserver | null = null;
+    if (html.classList.contains('intro-pending')) {
+      lenis.stop();
+      introWatch = new MutationObserver(() => {
+        if (!html.classList.contains('intro-pending')) { lenis.start(); introWatch?.disconnect(); }
+      });
+      introWatch.observe(html, { attributes: true, attributeFilter: ['class'] });
+    }
     cleanups.push(() => {
+      introWatch?.disconnect();
       document.removeEventListener('click', onClick);
       gsap.ticker.remove(tick);
       setScroller(null);

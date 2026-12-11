@@ -189,3 +189,80 @@ Không gỡ dependency nào. `@fontsource-variable/inter` và `@fontsource/geist
 4. **Tailwind:** project gần như không dùng utility class; có thể bỏ `@import "tailwindcss"` và giữ một reset nhỏ (≈ −3 KB CSS).
 5. **Đo trên thiết bị thật:** Chrome DevTools Performance trên laptop có GPU và một điện thoại Android tầm trung; thêm `web-vitals` để thu INP/LCP thực địa (ví dụ gửi về Plausible/Umami).
 6. **Ảnh tương lai:** luôn tạo AVIF/WebP theo `docs/content-guide/projects.md`.
+
+---
+
+## 14. Bổ sung (12/12/2026): Intro 3D
+
+**Kịch bản (~4 s, có nút "Skip intro", Esc hoặc bấm để bỏ qua):** một hạt sáng (CSS, hiện ngay khi trang tải) →
+nở thành mạng neural trên 3 quỹ đạo nghiêng và một lớp cầu bên trong (Three.js) → vẽ nét rồi tô kín logo LH →
+tên hiện từng ký tự, kèm dòng tagline → camera lao qua mạng, lớp phủ mờ dần → header, thẻ hero, ảnh chân dung và
+nút Settings xuất hiện so le.
+
+**Quy tắc chạy:**
+- Chỉ chạy **một lần mỗi phiên trình duyệt** (`sessionStorage`).
+- Không chạy khi bật giảm chuyển động, hoặc khi mở trang bằng link `#section`.
+- Trang thật (HTML prerender) đã có sẵn bên dưới lớp phủ; trong lúc intro chạy, nội dung phía sau được đặt `inert` và focus nằm ở nút "Skip intro".
+- Nếu JavaScript không chạy, lớp phủ tự ẩn sau 9 s.
+
+**Hiệu năng:**
+- Three.js tải lazy (chunk `introScene`, 525 KB, 131 KB gzip) **chỉ khi intro chạy trên máy đủ mạnh**.
+- Vị trí các nút tính trên GPU bằng shader, GSAP chỉ tween vài uniform.
+- Shader được biên dịch trước (`renderer.compile`) trong lúc hạt sáng CSS đang hiển thị.
+- Khi intro kết thúc: geometry, material và renderer được dispose, context bị hủy (`forceContextLoss`), canvas bị gỡ khỏi DOM.
+- Máy yếu và màn hình cảm ứng nhỏ (tier `low`) chạy **bản nhẹ bằng CSS**: 3 vòng quỹ đạo chỉ animate `transform`, không tải Three.js.
+
+### Đo thật: lượt truy cập đầu (có intro) so với không có intro (Lighthouse, median 3 lượt)
+
+| Chỉ số | Desktop không intro | Desktop có intro | Mobile không intro | Mobile có intro (bản nhẹ) | Mobile có intro (Three.js, đã bỏ) |
+|---|---|---|---|---|---|
+| Score | 87 | 70 | 82 | **69** | 54 |
+| LCP | 694 ms | 1 098 ms | 3 549 ms | 3 515 ms | 4 966 ms |
+| TBT | 294 ms | 715 ms | 219 ms | 680 ms | 1 375 ms |
+| Tổng tải | 423 KB | 556 KB | 395 KB | 399 KB | 527 KB |
+
+- **Lượt quay lại trong cùng phiên** không chạy intro và không tải Three.js. Số đo runtime giống bản không intro: desktop LCP 1 236 ms, 371 KB, 58,1 FPS khi cuộn; mobile 4× CPU LCP 1 504 ms, 362 KB.
+- **Nhịp khung trong lúc intro** (headless): desktop 35,4 FPS trung bình nhưng p95 17,4 ms, chỉ 4 khung > 33 ms (các khung chậm rơi vào lúc tải và biên dịch Three.js); mobile bản nhẹ 52,2 FPS, p95 17,2 ms.
+- **Lighthouse luôn đo lượt đầu**, nên điểm "có intro" là chi phí thực tế mà khách mới phải chịu. TBT desktop phần lớn là chi phí parse Three.js và biên dịch shader trên SwiftShader; trên GPU thật sẽ thấp hơn (**ước lượng**, chưa đo).
+- **npm audit:** dependency production 0 lỗ hổng. 3 cảnh báo thuộc `vitest` (`tinypool`, `@vitest/mocker`), chỉ dùng khi phát triển; muốn sửa cần nâng vitest 5 (breaking change), chưa làm.
+
+### 14.1 Tối ưu tốc độ intro (12/12/2026)
+
+**Thay đổi**
+- **Intro là một entry riêng** (`src/intro/boot.ts`, 1,6 KB gzip, chạy trước bundle chính). Markup lớp phủ nằm tĩnh trong `index.html` nên hạt sáng hiện cùng khung hình đầu. Intro không còn chờ React (trước đây là component React, chỉ chạy sau khi bundle 99 KB tải, parse và render xong).
+- **Desktop (GSAP + Three.js):**
+  - Timeline chạy ngay; các uniform là object thường được GSAP tween, rồi chép vào cảnh 3D khi cảnh tải xong.
+  - Shader biên dịch bằng `renderer.compileAsync` (KHR_parallel_shader_compile).
+  - Timeline giữ ở hạt sáng tối đa 0,9 s chờ cảnh sẵn sàng, để luôn thấy đoạn mạng nở ra.
+  - Canvas fade-in thay vì hiện đột ngột.
+- **Mobile và máy yếu:**
+  - Toàn bộ chuỗi chạy bằng **CSS keyframes** (transform/opacity) bắt đầu từ khung hình đầu và chạy trên compositor, kể cả khi main thread đang bận tải JavaScript hay render React. Không tải GSAP, không tải Three.js.
+  - Bản nào được chọn là do script inline quyết định trước lần vẽ đầu tiên.
+- **Hiệu ứng vào hero chuyển sang CSS cho cả hai bản:** hero được giấu bằng class, và chỉ bắt đầu animation sau khi React đã render xong, để phần tử không bị thay giữa chừng.
+- **Trong lúc intro:** React render bằng `startTransition` (có nhường khung hình); WebThreads, ElectricLogo, tia sáng nền và hệ thống GSAP/Lenis chỉ khởi tạo **sau khi intro kết thúc** (`whenIntroDone`).
+- **Timeline rút gọn** từ ~4,3 s xuống ~2,9 s.
+
+**Đo thật** (`intro-bench`: median 3 lượt truy cập đầu, Chrome headless; mobile = viewport 390 px, CPU chậm 4×)
+
+| Chỉ số | Desktop trước | Desktop sau | Mobile trước | Mobile sau |
+|---|---|---|---|---|
+| Lúc animation bắt đầu | 0,60 s | 0,51 s | 3,05 s | **ngay khung hình đầu** (CSS) |
+| Intro kết thúc | 4,88 s | **3,48 s** | 7,41 s | **3,81 s** |
+| Khung > 33 ms (đo bằng rAF) | 6 | 4 | 21 | 13 |
+| Khung chậm nhất (rAF) | 150 ms | 150 ms | 933 ms | 616 ms |
+| Long task trong lúc intro | 524 ms | 346 ms | 2 893 ms | 2 557 ms |
+
+- **FPS đo bằng rAF trên mobile thấp (14,6) không phản ánh animation:** rAF chạy trên main thread đang bận React, còn bản nhẹ chạy trên compositor.
+- **Khung hình compositor thực sự đẩy ra màn hình** (CDP screencast, lượt cuối): mobile ~36,5–39,5 khung/giây, p95 17–33 ms; desktop ~37 khung/giây, p95 17 ms. Khoảng trống lớn nhất (~1 s) rơi vào lúc trang vừa bắt đầu tải.
+
+**Lighthouse lượt truy cập đầu (có intro), median 3 lượt**
+
+| | Trước tối ưu intro | Sau |
+|---|---|---|
+| Desktop | 70 (TBT 715 ms) | **76–78** (TBT 423–464 ms) |
+| Mobile | 69 (TBT 680 ms) | 61–64 (TBT 1 454–1 786 ms) |
+
+**Điểm chưa giải quyết:**
+- TBT mobile trên Lighthouse **tăng**. Phần lớn là một tác vụ "Unattributable" ~1,7 s lúc ~1 s, cộng chi phí style/layout khi đổi class trên `<html>`.
+- Mình đã thử bỏ `startTransition` (TBT tệ hơn: 1 909 ms) và bỏ bóng mờ của vòng quỹ đạo (không đổi), nhưng chưa xác định được nguyên nhân cụ thể.
+- Trải nghiệm thực tế (intro bắt đầu ngay, ngắn hơn một nửa, chạy trên compositor) tốt hơn, nhưng điểm lab mobile lượt đầu thấp hơn bản cũ khoảng 5–8 điểm.

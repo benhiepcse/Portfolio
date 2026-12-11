@@ -10,6 +10,9 @@ All content lives in `src/data/portfolio.ts`.
 - Never invent links, dates, credential IDs, grades or metrics. Leave optional fields out when unknown.
 - Every `{ en, vi }` field needs both languages. Keep `sample: true` templates in place.
 
+## Intro animation
+- To remove or restore the cinematic intro, follow `Intro_Animation.md` (it holds the full code and both procedures).
+
 ## Checks before handing off
 ```
 npm run typecheck

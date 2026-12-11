@@ -8,6 +8,7 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.lang = 'en';
   delete document.documentElement.dataset.theme;
+  document.documentElement.classList.remove('intro-pending');
 });
 
 describe('AI Engineer portfolio', () => {
@@ -217,4 +218,5 @@ describe('Portfolio interaction controls', () => {
     expect(card.getByText('Advanced Learning Algorithms')).toBeInTheDocument();
     expect(card.getByRole('link', { name: /verify credential/i })).toHaveAttribute('target', '_blank');
   });
+
 });

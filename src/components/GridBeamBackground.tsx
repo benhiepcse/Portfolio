@@ -1,6 +1,6 @@
 // Lucian UX/UI Prompt #226 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#226
 import { useEffect, useRef } from 'react';
-import { onIdle, prefersReducedMotion, qualityTier } from './motion';
+import { onIdle, prefersReducedMotion, qualityTier, whenIntroDone } from './device';
 import './GridBeamBackground.css';
 
 type Beam = { v: boolean; l: number; p: number; d: number; sp: number; len: number; c: number };
@@ -130,12 +130,16 @@ export function GridBeamBackground() {
     document.addEventListener('visibilitychange', onVisibility);
     resize();
 
-    // Beams are decorative: start them once the page is idle.
-    const cancelIdle = rm ? () => {} : onIdle(() => {
-      for (let i = 0; i < 4; i++) { spawn(); B[i].p = (B[i].v ? H : W) * (0.2 + i * 0.18); }
-      running = true;
-      if (!document.hidden) start();
-    }, 2000);
+    // Beams are decorative: start them after the intro, at an idle moment.
+    let cancelBeamIdle = () => {};
+    const cancelIntro = rm ? () => {} : whenIntroDone(() => {
+      cancelBeamIdle = onIdle(() => {
+        for (let i = 0; i < 4; i++) { spawn(); B[i].p = (B[i].v ? H : W) * (0.2 + i * 0.18); }
+        running = true;
+        if (!document.hidden) start();
+      }, 2000);
+    });
+    const cancelIdle = () => { cancelIntro(); cancelBeamIdle(); };
 
     return () => {
       cancelIdle();
