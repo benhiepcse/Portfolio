@@ -1,15 +1,21 @@
 import type { Locale, Project } from '../data/portfolio';
 
+const ARTIFACTS = {
+  schedule: { file: 'schedule.png', width: 1917, height: 897, caption: { en: 'IAP planner interface with schedule checks', vi: 'Giao diện IAP với các bước kiểm tra lịch phân công' } },
+  mobility: { file: 'student-service.png', width: 1868, height: 1010, caption: { en: 'Student Service screen from the project report (Figure 7.3)', vi: 'Màn hình Dịch vụ sinh viên trong báo cáo dự án (Hình 7.3)' } },
+  embedded: { file: 'embedded.jpg', width: 2293, height: 1290, caption: { en: 'Assembled STM32 traffic-light hardware (Figure 1.1)', vi: 'Phần cứng đèn giao thông STM32 đã lắp ráp (Hình 1.1)' } },
+} as const;
 
-export function ProjectArtifact({ type, locale }: { type: Project['visual']; locale: Locale }) {
-  const file = { schedule: 'schedule.png', mobility: 'student-service.png', embedded: 'embedded.jpg' }[type];
-  const caption = {
-    schedule: { en: 'Invigilation Planner · Schedule checks', vi: 'Invigilation Planner · Kiểm tra lịch phân công' },
-    mobility: { en: 'Student Service · Figure 7.3', vi: 'Dịch vụ sinh viên · Hình 7.3' },
-    embedded: { en: 'Complete hardware system · Figure 1.1', vi: 'Hệ thống phần cứng hoàn chỉnh · Hình 1.1' },
-  }[type][locale];
-  return <figure className={'artifact project-photo crop-' + type}>
-    <a href={import.meta.env.BASE_URL + 'projects/' + file}><img loading="lazy" src={import.meta.env.BASE_URL + 'projects/' + file} alt={caption} /></a>
-    <figcaption>{caption}</figcaption>
-  </figure>;
+export function ProjectArtifact({ type, locale, label }: { type: Project['visual']; locale: Locale; label: string }) {
+  const artifact = ARTIFACTS[type];
+  const src = import.meta.env.BASE_URL + 'projects/' + artifact.file;
+  const caption = artifact.caption[locale];
+  return (
+    <figure className={'evidence crop-' + type}>
+      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${caption}`}>
+        <img loading="lazy" decoding="async" src={src} alt={caption} width={artifact.width} height={artifact.height} />
+      </a>
+      <figcaption><span>{label}</span>{caption}</figcaption>
+    </figure>
+  );
 }
