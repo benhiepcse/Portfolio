@@ -101,7 +101,8 @@ html[data-theme="light"] .ux { --ux-shadow: rgba(40, 30, 80, .14); --ux-shadow-s
 .u402 .u402-b:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
 /* Brand colours per contact: each tile carries its service's own colour with white text. */
 .u402-b[data-brand] { --fg: #fff; --bd: inset 0 0 0 1px rgba(255, 255, 255, .14); --ov: rgba(255, 255, 255, .08); }
-.u402-b[data-brand] .u402-ic, .u402-b[data-brand] .u402-go, .u402-b[data-brand] .u402-tx small { color: inherit; opacity: .85; }
+.u402-b[data-brand] .u402-ic, .u402-b[data-brand] .u402-go { color: inherit; opacity: .85; }
+.u402-b[data-brand] .u402-tx small { color: inherit; opacity: 1; } /* full white keeps ≥ 4.5:1 on every brand colour */
 .u402-b[data-brand="email"] { --bg: #c5221f; --lift: rgba(197, 34, 31, .6); }
 .u402-b[data-brand="linkedin"] { --bg: #0a66c2; --lift: rgba(10, 102, 194, .6); }
 .u402-b[data-brand="github"] { --bg: #181717; --lift: rgba(0, 0, 0, .7); --bd: inset 0 0 0 1px rgba(255, 255, 255, .28); }

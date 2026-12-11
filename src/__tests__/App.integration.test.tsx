@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../App';
@@ -48,18 +48,12 @@ describe('AI Engineer portfolio', () => {
     expect(within(skills).getByText('PyTorch')).toBeInTheDocument();
   });
 
-  it('opens certificates as a separate page and returns home', () => {
+  it('shows certificates as a section on the home page', () => {
     render(<App />);
-    expect(screen.getAllByRole('link', { name: 'Certificates' })[0]).toHaveAttribute('href', '#/certificates');
-    const go = (hash: string) => act(() => {
-      window.history.replaceState(null, '', hash);
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    });
-    go('#/certificates');
-    expect(screen.getByRole('heading', { level: 1, name: 'Certificates' })).toBeInTheDocument();
-    expect(screen.getByText(/certificates will be added here soon/i)).toBeInTheDocument();
-    expect(document.getElementById('projects')).toBeNull();
-    go('#top');
+    expect(screen.getAllByRole('link', { name: 'Certificates' })[0]).toHaveAttribute('href', '#certificates');
+    const section = document.getElementById('certificates')!;
+    expect(within(section).getByRole('heading', { level: 2, name: 'Certificates' })).toBeInTheDocument();
+    expect(within(section).getByText(/certificates will be added here soon/i)).toBeInTheDocument();
     expect(document.getElementById('projects')).not.toBeNull();
   });
 

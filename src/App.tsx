@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Award, Download, GraduationCap, Languages, MapPin, Sparkles } from 'lucide-react';
 import { ContactLinks, StatusChip, Toast, type ContactLink } from './components/LucianElements';
 import { GooeyMenu } from './components/GooeyMenu';
@@ -11,7 +11,7 @@ import { Portrait } from './components/Portrait';
 import WebThreads from './components/WebThreads';
 import { GridBeamBackground } from './components/GridBeamBackground';
 import { Skills3D } from './components/Skills3D';
-import { CertificatesPage } from './components/CertificatesPage';
+import { CertificatesSection } from './components/CertificatesSection';
 import {
   certificates, copy, courseTracks, honors, profile, projects, skillGroups, type Locale, type Project,
 } from './data/portfolio';
@@ -22,9 +22,6 @@ function readLocale(): Locale {
 function readTheme(): Theme {
   try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
 }
-
-type Page = 'home' | 'certificates';
-const readPage = (): Page => (window.location.hash.startsWith('#/certificates') ? 'certificates' : 'home');
 
 function SectionHeading({ id, kicker, title, lead }: { id: string; kicker: string; title: string; lead?: string }) {
   return (
@@ -41,7 +38,6 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [toast, setToast] = useState('');
   const [threadsFailed, setThreadsFailed] = useState(false);
-  const [page, setPage] = useState<Page>(readPage);
   const t = copy[locale];
   const dismissToast = useCallback(() => setToast(''), []);
   const cvHref = import.meta.env.BASE_URL + profile.cv;
@@ -57,20 +53,8 @@ export function App() {
     try { localStorage.setItem('portfolio-theme', theme); } catch { /* Theme still works without storage. */ }
   }, [theme]);
 
-  // Hash routing: '#/certificates' is a separate page; any other hash is a section on the home page.
-  useEffect(() => {
-    const onHash = () => setPage(readPage());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-  useLayoutEffect(() => {
-    if (page === 'certificates') { document.documentElement.scrollTop = 0; return; }
-    const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
-  }, [page]);
-
   const navItems = useMemo(() => (['about', 'projects', 'focus', 'coursework', 'education', 'certificates', 'contact'] as const)
-    .map(id => ({ id, label: t.nav[id], href: id === 'certificates' ? '#/certificates' : undefined })), [t]);
+    .map(id => ({ id, label: t.nav[id] })), [t]);
 
   const personalProjects = projects.filter(project => project.kind === 'personal');
   const teamProjects = projects.filter(project => project.kind === 'team');
@@ -116,13 +100,11 @@ export function App() {
         label={t.navLabel}
         openLabel={t.menuOpen}
         closeLabel={t.menuClose}
-        page={page}
       />
       <Toast message={toast} dismiss={dismissToast} label={t.dismiss} />
       <GooeyMenu items={utilityItems} locale={locale} labels={{ menu: t.utilityMenu, open: t.utilityOpen, close: t.utilityClose }} />
 
       <main id="main-content">
-        {page === 'certificates' ? <CertificatesPage items={certificates} locale={locale} t={t} /> : (<>
         {/* Home */}
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-backdrop" aria-hidden="true">
@@ -236,7 +218,9 @@ export function App() {
             </div>
           </div>
         </section>
-        </>)}
+
+        {/* Certificates */}
+        <CertificatesSection items={certificates} locale={locale} t={t} />
       </main>
 
       <footer className="section page footer" id="contact" aria-labelledby="contact-title">

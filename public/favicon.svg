@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#000"/>
-  <path transform="translate(14 12)" d="M0 0H6V34H20V40H0Z M14 0H20V28H14Z M30 0H36V40H30Z M20 14H30V20H20Z" fill="#fafafa"/>
+  <!-- Same LH monogram as the site header: white mark with a violet electric glow on black. -->
+  <defs>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="blur"/>
+      <feFlood flood-color="#8b6cff" flood-opacity="0.95"/>
+      <feComposite in2="blur" operator="in" result="halo"/>
+      <feMerge><feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#000"/>
+  <path filter="url(#glow)" transform="translate(11.6 8) scale(1.2)" d="M0 0H6V34H20V40H0Z M14 0H20V28H14Z M30 0H36V40H30Z M20 14H30V20H20Z" fill="#f4f1ff"/>
 </svg>

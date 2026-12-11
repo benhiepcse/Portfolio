@@ -106,7 +106,7 @@ export type Certificate = {
 };
 
 /**
- * Certificates page (#/certificates). Add an entry here when a certificate is ready, for example:
+ * Certificates section on the home page (#certificates). Add an entry here when a certificate is ready, for example:
  * { id: 'dl-spec', title: { en: 'Deep Learning Specialization', vi: 'Chuyên ngành Deep Learning' }, issuer: 'DeepLearning.AI', date: '2026-05', credentialUrl: 'https://…' }
  */
 export const certificates: readonly Certificate[] = [];
@@ -200,7 +200,7 @@ export const copy = {
     aiFields: 'AI fields', toolsTitle: 'Languages, frameworks & tools',
     certKicker: 'Certificates', certTitle: 'Certificates', certLead: 'Courses and certifications I have completed, with links to verify them.',
     certEmpty: 'Certificates will be added here soon.', certEmptyNote: 'Each one will list the issuer, the date and a link to verify it.',
-    certView: 'Verify credential', certBack: 'Back to portfolio', certIssued: 'Issued',
+    certView: 'Verify credential', certIssued: 'Issued',
     courseKicker: 'Coursework', courseTitle: 'Courses by AI Engineer track', courseLead: 'Courses completed at HCMUT, grouped by the skill they build. Scores appear once I add them.',
     courseTabs: 'Course tracks', completed: 'Completed', upcoming: 'Upcoming', pending: 'Pending', scoreLabel: 'Score and grade',
     eduKicker: 'Education & honors', eduTitle: 'Education',
@@ -248,7 +248,7 @@ export const copy = {
     aiFields: 'Lĩnh vực AI', toolsTitle: 'Ngôn ngữ, framework & công cụ',
     certKicker: 'Chứng chỉ', certTitle: 'Chứng chỉ', certLead: 'Các khóa học và chứng chỉ mình đã hoàn thành, kèm link để xác minh.',
     certEmpty: 'Chứng chỉ sẽ sớm được cập nhật tại đây.', certEmptyNote: 'Mỗi chứng chỉ sẽ ghi đơn vị cấp, thời gian và link xác minh.',
-    certView: 'Xác minh chứng chỉ', certBack: 'Quay lại portfolio', certIssued: 'Cấp ngày',
+    certView: 'Xác minh chứng chỉ', certIssued: 'Cấp ngày',
     courseKicker: 'Học phần', courseTitle: 'Học phần theo hướng kỹ sư AI', courseLead: 'Các học phần đã học tại HCMUT, nhóm theo kỹ năng mà chúng xây dựng. Điểm sẽ hiển thị khi mình cập nhật.',
     courseTabs: 'Nhóm học phần', completed: 'Đã hoàn thành', upcoming: 'Sắp học', pending: 'Chưa cập nhật', scoreLabel: 'Điểm và xếp loại',
     eduKicker: 'Học vấn & thành tích', eduTitle: 'Học vấn',
