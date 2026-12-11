@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Award, Download, GraduationCap, Languages, MapPin } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Award, Download, GraduationCap, Languages, MapPin, Sparkles } from 'lucide-react';
 import { ContactLinks, StatusChip, Toast, type ContactLink } from './components/LucianElements';
 import { GooeyMenu } from './components/GooeyMenu';
 import { buildUtilityItems, type Theme } from './components/utilityItems';
@@ -9,8 +9,11 @@ import { Coursework } from './components/Coursework';
 import { ProjectArtifact } from './components/ProjectArtifact';
 import { Portrait } from './components/Portrait';
 import WebThreads from './components/WebThreads';
+import { GridBeamBackground } from './components/GridBeamBackground';
+import { Skills3D } from './components/Skills3D';
+import { CertificatesPage } from './components/CertificatesPage';
 import {
-  appliedSkills, copy, courseTracks, generalSkills, honors, plannedStudies, profile, projects, studyFocus, type Locale,
+  certificates, copy, courseTracks, honors, profile, projects, skillGroups, type Locale, type Project,
 } from './data/portfolio';
 
 function readLocale(): Locale {
@@ -19,6 +22,9 @@ function readLocale(): Locale {
 function readTheme(): Theme {
   try { return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
 }
+
+type Page = 'home' | 'certificates';
+const readPage = (): Page => (window.location.hash.startsWith('#/certificates') ? 'certificates' : 'home');
 
 function SectionHeading({ id, kicker, title, lead }: { id: string; kicker: string; title: string; lead?: string }) {
   return (
@@ -35,6 +41,7 @@ export function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [toast, setToast] = useState('');
   const [threadsFailed, setThreadsFailed] = useState(false);
+  const [page, setPage] = useState<Page>(readPage);
   const t = copy[locale];
   const dismissToast = useCallback(() => setToast(''), []);
   const cvHref = import.meta.env.BASE_URL + profile.cv;
@@ -50,8 +57,43 @@ export function App() {
     try { localStorage.setItem('portfolio-theme', theme); } catch { /* Theme still works without storage. */ }
   }, [theme]);
 
-  const navItems = useMemo(() => (['about', 'projects', 'studies', 'focus', 'coursework', 'education', 'contact'] as const)
-    .map(id => ({ id, label: t.nav[id] })), [t]);
+  // Hash routing: '#/certificates' is a separate page; any other hash is a section on the home page.
+  useEffect(() => {
+    const onHash = () => setPage(readPage());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  useLayoutEffect(() => {
+    if (page === 'certificates') { document.documentElement.scrollTop = 0; return; }
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+  }, [page]);
+
+  const navItems = useMemo(() => (['about', 'projects', 'focus', 'coursework', 'education', 'certificates', 'contact'] as const)
+    .map(id => ({ id, label: t.nav[id], href: id === 'certificates' ? '#/certificates' : undefined })), [t]);
+
+  const personalProjects = projects.filter(project => project.kind === 'personal');
+  const teamProjects = projects.filter(project => project.kind === 'team');
+  const projectCard = (project: Project, index: number) => (
+    <article className="project panel" key={project.id} id={'project-' + project.id} aria-labelledby={'project-' + project.id + '-title'}>
+      <div className="project-head">
+        <span className="mono project-index">{String(index + 1).padStart(2, '0')}</span>
+        <p className="label">{project.category[locale]} · {project.team[locale]}</p>
+        <h4 id={'project-' + project.id + '-title'}>{project.title}</h4>
+      </div>
+      <ProjectArtifact type={project.visual} locale={locale} />
+      <div className="project-body">
+        <dl className="data-rows">
+          <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>
+          <div><dt>{t.contribution}</dt><dd>{project.contribution[locale]}</dd></div>
+          <div><dt>{t.approach}</dt><dd>{project.approach[locale]}</dd></div>
+          <div><dt>{t.outcome}</dt><dd>{project.outcome[locale]}</dd></div>
+        </dl>
+        <ul className="stack" aria-label="Stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul>
+        <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">{t.source}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>
+      </div>
+    </article>
+  );
 
   const contactLinks: ContactLink[] = [
     { key: 'email', title: t.emailMe, detail: profile.email, href: 'mailto:' + profile.email, kind: 'mail', icon: 'mail' },
@@ -66,6 +108,7 @@ export function App() {
 
   return (
     <>
+      <GridBeamBackground />
       <a className="skip-link" href="#main-content">{t.skip}</a>
       <SiteHeader
         brand={<BrandMark label={t.homeLabel} theme={theme} />}
@@ -73,11 +116,13 @@ export function App() {
         label={t.navLabel}
         openLabel={t.menuOpen}
         closeLabel={t.menuClose}
+        page={page}
       />
       <Toast message={toast} dismiss={dismissToast} label={t.dismiss} />
       <GooeyMenu items={utilityItems} locale={locale} labels={{ menu: t.utilityMenu, open: t.utilityOpen, close: t.utilityClose }} />
 
       <main id="main-content">
+        {page === 'certificates' ? <CertificatesPage items={certificates} locale={locale} t={t} /> : (<>
         {/* Home */}
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-backdrop" aria-hidden="true">
@@ -125,81 +170,25 @@ export function App() {
           </div>
         </section>
 
-        {/* Selected work */}
+        {/* Projects: personal and team-work */}
         <section className="section page" id="projects" aria-labelledby="projects-title">
           <SectionHeading id="projects" kicker={t.workKicker} title={t.workTitle} lead={t.workLead} />
-          <div className="project-list">
-            {projects.map((project, index) => (
-              <article className="project panel" key={project.id} id={'project-' + project.id} aria-labelledby={'project-' + project.id + '-title'}>
-                <div className="project-head">
-                  <span className="mono project-index">{String(index + 1).padStart(2, '0')}</span>
-                  <p className="label">{project.category[locale]} · {project.team[locale]}</p>
-                  <h3 id={'project-' + project.id + '-title'}>{project.title}</h3>
-                </div>
-                <ProjectArtifact type={project.visual} locale={locale} label={t.evidence} />
-                <div className="project-body">
-                  <dl className="data-rows">
-                    <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>
-                    <div><dt>{t.contribution}</dt><dd>{project.contribution[locale]}</dd></div>
-                    <div><dt>{t.approach}</dt><dd>{project.approach[locale]}</dd></div>
-                    <div><dt>{t.outcome}</dt><dd>{project.outcome[locale]}</dd></div>
-                  </dl>
-                  <ul className="stack" aria-label="Stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul>
-                  <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">{t.source}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>
-                </div>
-              </article>
-            ))}
+          <div className="project-group">
+            <h3 className="group-title">{t.personalTitle}<span className="mono">{String(personalProjects.length).padStart(2, '0')}</span></h3>
+            {personalProjects.length
+              ? <div className="project-list">{personalProjects.map(projectCard)}</div>
+              : <p className="panel project-empty"><Sparkles aria-hidden="true" />{t.personalEmpty}</p>}
+          </div>
+          <div className="project-group">
+            <h3 className="group-title">{t.teamTitle}<span className="mono">{String(teamProjects.length).padStart(2, '0')}</span></h3>
+            <div className="project-list">{teamProjects.map(projectCard)}</div>
           </div>
         </section>
 
-        {/* Planned AI studies */}
-        <section className="section page" id="studies" aria-labelledby="studies-title">
-          <SectionHeading id="studies" kicker={t.studiesKicker} title={t.studiesTitle} lead={t.studiesLead} />
-          <ol className="planned-list">
-            {plannedStudies.map(study => (
-              <li key={study.id} className="panel">
-                <div className="planned-head">
-                  <h3>{study.title[locale]}</h3>
-                  <StatusChip tone="neutral">{t.plannedStatus}</StatusChip>
-                </div>
-                <dl className="data-rows compact">
-                  <div><dt>{t.question}</dt><dd>{study.question[locale]}</dd></div>
-                  <div><dt>{t.deliverable}</dt><dd>{study.deliverable[locale]}</dd></div>
-                </dl>
-                <p className="mono muted">{study.stack}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Technical focus */}
+        {/* Skills */}
         <section className="section page" id="focus" aria-labelledby="focus-title">
-          <SectionHeading id="focus" kicker={t.focusKicker} title={t.focusTitle} />
-          <div className="skills-grid">
-            <div className="panel">
-              <h3>{t.appliedTitle}</h3>
-              <p className="muted small">{t.appliedLead}</p>
-              <dl className="skill-rows">
-                {appliedSkills.map(skill => (
-                  <div key={skill.project}>
-                    <dt>{skill.area[locale]}</dt>
-                    <dd><span>{skill.items}</span><a href={'#project-' + skill.project}>{t.usedIn} {skill.projectTitle}</a></dd>
-                  </div>
-                ))}
-              </dl>
-              <h3 className="sub">{t.generalTitle}</h3>
-              <dl className="skill-rows">
-                {generalSkills.map(skill => <div key={skill.area.en}><dt>{skill.area[locale]}</dt><dd><span>{skill.items}</span></dd></div>)}
-              </dl>
-            </div>
-            <div className="panel">
-              <h3>{t.studyTitle}</h3>
-              <p className="muted small">{t.studyLead}</p>
-              <dl className="skill-rows">
-                {studyFocus.map(skill => <div key={skill.area.en}><dt>{skill.area[locale]}</dt><dd><span>{skill.items}</span></dd></div>)}
-              </dl>
-            </div>
-          </div>
+          <SectionHeading id="focus" kicker={t.skillsKicker} title={t.skillsTitle} lead={t.skillsLead} />
+          <Skills3D groups={skillGroups} locale={locale} aiTitle={t.aiFields} toolsTitle={t.toolsTitle} />
         </section>
 
         {/* Coursework */}
@@ -247,6 +236,7 @@ export function App() {
             </div>
           </div>
         </section>
+        </>)}
       </main>
 
       <footer className="section page footer" id="contact" aria-labelledby="contact-title">

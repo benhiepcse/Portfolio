@@ -212,6 +212,7 @@ export function ContactLinks({ links, text, notify }: {
             <li key={link.key}>
               <a
                 className={'u402-b' + (phase === 'busy' ? ' is-busy' : '') + (phase === 'ok' ? ' is-ok' : '')}
+                data-brand={link.key}
                 style={vars({ '--i': index })}
                 href={link.href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

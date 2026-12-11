@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom';
 import { Menu, X } from 'lucide-react';
 import { prefersReducedMotion } from './motion';
 
-export type NavItem = { id: string; label: string };
+/** `href` overrides the default '#id' link, e.g. '#/certificates' for a separate page. */
+export type NavItem = { id: string; label: string; href?: string };
 
 /** Sticky header: mark left, section navigation centre; theme and language live in the floating utility menu. Below 1080px the navigation becomes a full-screen menu. */
-export function SiteHeader({ brand, items, label, openLabel, closeLabel }: {
-  brand: ReactNode; items: NavItem[]; label: string; openLabel: string; closeLabel: string;
+export function SiteHeader({ brand, items, label, openLabel, closeLabel, page = 'home' }: {
+  brand: ReactNode; items: NavItem[]; label: string; openLabel: string; closeLabel: string; page?: string;
 }) {
   const [active, setActive] = useState('top');
   const [open, setOpen] = useState(false);
@@ -16,7 +17,8 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel }: {
 
   // Scroll spy for aria-current.
   useEffect(() => {
-    const ids = ['top', ...items.map(item => item.id)];
+    if (page !== 'home') { setActive(page); return; }
+    const ids = ['top', ...items.filter(item => !item.href).map(item => item.id)];
     const update = () => {
       const line = window.innerHeight * 0.35;
       const current = ids.filter(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line).pop();
@@ -25,7 +27,7 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel }: {
     window.addEventListener('scroll', update, { passive: true });
     update();
     return () => window.removeEventListener('scroll', update);
-  }, [items]);
+  }, [items, page]);
 
   // Full-screen menu: focus first link, trap Tab, close on Escape, lock page scroll, return focus.
   useEffect(() => {
@@ -69,7 +71,7 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel }: {
     setOpen(false);
     window.setTimeout(() => {
       const target = document.getElementById(id);
-      if (!target) return;
+      if (!target) { window.location.hash = id; return; }
       history.pushState(null, '', '#' + id);
       target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }, 0);
@@ -77,7 +79,11 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel }: {
 
   const links = (inMenu?: boolean) => items.map(item => (
     <li key={item.id}>
-      <a href={'#' + item.id} aria-current={active === item.id ? 'true' : undefined} onClick={inMenu ? event => goFromMenu(event, item.id) : undefined}>{item.label}</a>
+      <a
+        href={item.href ?? '#' + item.id}
+        aria-current={active === item.id ? 'true' : undefined}
+        onClick={inMenu ? event => (item.href ? setOpen(false) : goFromMenu(event, item.id)) : undefined}
+      >{item.label}</a>
     </li>
   ));
 

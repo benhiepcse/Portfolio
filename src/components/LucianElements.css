@@ -92,15 +92,23 @@ html[data-theme="light"] .ux { --ux-shadow: rgba(40, 30, 80, .14); --ux-shadow-s
 .u402 { position: relative; width: 100%; }
 .u402-st { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .u402-b { --y: 0px; --bg: var(--ux-surface); --fg: var(--ux-ink); --ov: var(--ux-surface-2); --bd: inset 0 0 0 1px var(--ux-line); --lift: var(--ux-shadow-strong);
-  position: relative; isolation: isolate; min-height: 60px; display: flex; align-items: center; padding: 10px 48px 10px 56px; border-radius: var(--radius-control, 4px); background: var(--bg); color: var(--fg); box-shadow: var(--bd); text-decoration: none; transform: translateY(var(--y)); transition: transform .6s var(--ux-spring), opacity .3s, box-shadow .3s var(--ux-ease); animation: u402-in .7s var(--ux-spring) backwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
+  position: relative; isolation: isolate; min-height: 60px; display: flex; align-items: center; padding: 10px 48px 10px 60px; border-radius: var(--radius-control, 4px); background: var(--bg); color: var(--fg); box-shadow: var(--bd); text-decoration: none; transform: translateY(var(--y)); transition: transform .6s var(--ux-spring), opacity .3s, box-shadow .3s var(--ux-ease); animation: u402-in .7s var(--ux-spring) backwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
 @keyframes u402-in { from { opacity: 0; transform: translateY(16px) scale(.94); } }
 .u402-b::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ov); opacity: 0; transition: opacity .2s; }
 .u402-b:hover { --y: -2px; box-shadow: var(--bd), 0 10px 22px -12px var(--lift); }
 .u402-b:hover::after { opacity: 1; }
 .u402-b:active { transform: translateY(var(--y)) scale(.98, .96); transition-duration: .12s, .3s, .2s; }
 .u402 .u402-b:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
-.u402-st li:first-child .u402-b { --bg: var(--primary-bg); --fg: var(--primary-fg); --ov: var(--primary-hover); --bd: none; }
-.u402-st li:first-child .u402-b small, .u402-st li:first-child .u402-b .u402-ic, .u402-st li:first-child .u402-b .u402-go { color: inherit; opacity: .78; }
+/* Brand colours per contact: each tile carries its service's own colour with white text. */
+.u402-b[data-brand] { --fg: #fff; --bd: inset 0 0 0 1px rgba(255, 255, 255, .14); --ov: rgba(255, 255, 255, .08); }
+.u402-b[data-brand] .u402-ic, .u402-b[data-brand] .u402-go, .u402-b[data-brand] .u402-tx small { color: inherit; opacity: .85; }
+.u402-b[data-brand="email"] { --bg: #c5221f; --lift: rgba(197, 34, 31, .6); }
+.u402-b[data-brand="linkedin"] { --bg: #0a66c2; --lift: rgba(10, 102, 194, .6); }
+.u402-b[data-brand="github"] { --bg: #181717; --lift: rgba(0, 0, 0, .7); --bd: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.u402-b[data-brand="cv"] { --bg: #6d28d9; --lift: rgba(109, 40, 217, .6); }
+.u402-b[data-brand="phone"] { --bg: #15803d; --lift: rgba(21, 128, 61, .6); }
+.u402-b[data-brand] .u402-ic { width: 32px; height: 32px; left: 14px; margin-top: -16px; border-radius: 8px; background: rgba(255, 255, 255, .16); opacity: 1; }
+.u402-b[data-brand].is-ok .u402-ss { color: #fff; }
 .u402-ic { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; margin-top: -11px; display: grid; place-items: center; color: var(--ux-ink-2); }
 .u402-ic svg { width: 20px; height: 20px; }
 .u402-go { position: absolute; right: 18px; top: 50%; margin-top: -9px; color: var(--ux-ink-3); transition: transform .35s var(--ux-spring); }
@@ -126,8 +134,6 @@ html[data-theme="light"] .ux { --ux-shadow: rgba(40, 30, 80, .14); --ux-shadow-s
 .u402-b.is-ok .u402-ss svg path { stroke-dashoffset: 0; }
 .u402-b.is-ok .u402-ss em span:first-child { opacity: 0; transform: translateY(-8px); }
 .u402-b.is-ok .u402-ss em span + span { opacity: 1; transform: none; }
-.u402-b.is-ok .u402-ss { color: var(--ux-mint); }
-.u402-st li:first-child .u402-b.is-ok .u402-ss { color: inherit; }
 .u402-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- #435 · Toast ---------- */

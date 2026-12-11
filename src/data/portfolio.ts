@@ -8,6 +8,8 @@ export type Project = {
   id: string;
   title: string;
   category: LocalizedText;
+  /** 'personal' = solo project, 'team' = team-work project. */
+  kind: 'personal' | 'team';
   team: LocalizedText;
   stack: readonly string[];
   problem: LocalizedText;
@@ -44,7 +46,7 @@ export const projects: readonly Project[] = [
   {
     id: 'iap', title: 'Invigilation Allocation Problem (IAP)', visual: 'schedule',
     category: { en: 'Constraint optimization', vi: 'Tối ưu ràng buộc' },
-    team: { en: 'Team project', vi: 'Dự án nhóm' },
+    kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['Python', 'Z3', 'PuLP', 'SAT', 'ILP', 'Finite automata', 'Streamlit'],
     problem: { en: 'Assign 73 invigilators to 65 examination sessions while respecting availability, session rules and a fair workload.', vi: 'Phân công 73 giám thị cho 65 ca thi, đáp ứng lịch rảnh, quy định từng ca và khối lượng công việc công bằng.' },
     contribution: { en: 'Developed the constraint-based optimizer and designed the finite automata that validate candidate schedules.', vi: 'Phát triển bộ tối ưu dựa trên ràng buộc và thiết kế các finite automata để kiểm tra lịch ứng viên.' },
@@ -55,7 +57,7 @@ export const projects: readonly Project[] = [
   {
     id: 'mobility', title: 'Smart E-Mobility Hub', visual: 'mobility',
     category: { en: 'Full-stack platform', vi: 'Nền tảng full-stack' },
-    team: { en: 'Team project', vi: 'Dự án nhóm' },
+    kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['React', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'Vite'],
     problem: { en: 'Run electric-vehicle reservations, parking and charging operations from one management platform.', vi: 'Vận hành đặt xe điện, bãi đỗ và trạm sạc trên cùng một nền tảng quản lý.' },
     contribution: { en: 'Designed and implemented the Student and Operator Workspaces, including interactive interfaces and operational dashboards.', vi: 'Thiết kế và xây dựng không gian Sinh viên và Điều hành, gồm giao diện tương tác và dashboard vận hành.' },
@@ -66,7 +68,7 @@ export const projects: readonly Project[] = [
   {
     id: 'traffic', title: 'Embedded Traffic Light Control System', visual: 'embedded',
     category: { en: 'Embedded firmware', vi: 'Firmware nhúng' },
-    team: { en: 'Team project', vi: 'Dự án nhóm' },
+    kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['C', 'STM32F103RB', 'STM32CubeIDE', 'STM32 HAL', 'GPIO', 'I2C', 'FSM'],
     problem: { en: 'Coordinate periodic and one-shot traffic-control tasks without blocking time-critical behaviour.', vi: 'Điều phối tác vụ định kỳ và one-shot cho đèn giao thông mà không chặn các hành vi cần đúng thời gian.' },
     contribution: { en: 'Built a cooperative task scheduler with O(1) update complexity, software timers and modular firmware interfaces.', vi: 'Xây dựng cooperative scheduler với độ phức tạp cập nhật O(1), software timer và các interface firmware mô-đun.' },
@@ -76,48 +78,38 @@ export const projects: readonly Project[] = [
   },
 ];
 
-export const plannedStudies = [
-  {
-    id: 'tracking', title: { en: 'Real-time detection and tracking', vi: 'Phát hiện và theo dõi vật thể thời gian thực' },
-    question: { en: 'How well do object identities hold across frames when detection and tracking run together on recorded video?', vi: 'Danh tính vật thể được giữ ổn định đến đâu qua các khung hình khi chạy phát hiện và theo dõi cùng lúc trên video?' },
-    deliverable: { en: 'A detection-plus-tracking pipeline with a short evaluation notebook.', vi: 'Pipeline phát hiện và theo dõi kèm notebook đánh giá ngắn.' },
-    stack: 'YOLO · PyTorch · OpenCV · ByteTrack',
-  },
-  {
-    id: 'grounding', title: { en: 'Vision-language visual grounding', vi: 'Định vị vật thể theo mô tả ngôn ngữ' },
-    question: { en: 'Can image–text features find the object named in a short instruction?', vi: 'Đặc trưng ảnh–văn bản có tìm được vật thể được nêu trong một câu lệnh ngắn không?' },
-    deliverable: { en: 'A notebook that ranks image regions against a written phrase.', vi: 'Notebook xếp hạng các vùng ảnh theo một cụm mô tả.' },
-    stack: 'CLIP · Transformers · Hugging Face',
-  },
-  {
-    id: 'rgbd', title: { en: 'RGB-D robot perception', vi: 'Thị giác robot RGB-D' },
-    question: { en: 'How can colour and depth together locate an object relative to the camera?', vi: 'Làm sao kết hợp màu và độ sâu để xác định vị trí vật thể so với camera?' },
-    deliverable: { en: 'A point-cloud demo built from an RGB-D sequence.', vi: 'Demo point cloud dựng từ một chuỗi RGB-D.' },
-    stack: 'OpenCV · Open3D · RGB-D',
-  },
-] as const;
+export type SkillIcon = 'brain' | 'layers' | 'eye' | 'scan' | 'message' | 'bot' | 'code' | 'library' | 'wrench';
+export type SkillGroup = { id: string; kind: 'ai' | 'tools'; label: LocalizedText; icon: SkillIcon; hue: number; items: readonly string[] };
 
-/** Applied skills are tied to the completed project that used them. */
-export const appliedSkills = [
-  { area: { en: 'Optimization & modeling', vi: 'Tối ưu & mô hình hóa' }, items: 'Python · Z3 · PuLP · SAT · ILP · Finite automata', project: 'iap', projectTitle: 'IAP' },
-  { area: { en: 'Full-stack software', vi: 'Phần mềm full-stack' }, items: 'React · TypeScript · Node.js · Express.js · MongoDB', project: 'mobility', projectTitle: 'Smart E-Mobility Hub' },
-  { area: { en: 'Embedded firmware', vi: 'Firmware nhúng' }, items: 'C · STM32 HAL · GPIO · I2C · FSM', project: 'traffic', projectTitle: 'Traffic Light Control' },
-] as const;
+/** Skills from the CV. AI fields first, then languages, frameworks and tools. */
+export const skillGroups: readonly SkillGroup[] = [
+  { id: 'ml', kind: 'ai', label: { en: 'Machine Learning', vi: 'Học máy' }, icon: 'brain', hue: 262, items: ['Supervised learning', 'Unsupervised learning', 'Model evaluation'] },
+  { id: 'dl', kind: 'ai', label: { en: 'Deep Learning', vi: 'Học sâu' }, icon: 'layers', hue: 222, items: ['CNNs', 'RNNs', 'LSTMs', 'Transformers', 'Attention', 'Transfer learning', 'Fine-tuning'] },
+  { id: 'cv', kind: 'ai', label: { en: 'Computer Vision', vi: 'Thị giác máy tính' }, icon: 'eye', hue: 190, items: ['Object detection', 'Segmentation', 'Tracking', 'Depth/pose estimation'] },
+  { id: 'vlm', kind: 'ai', label: { en: 'Vision-Language Models', vi: 'Mô hình thị giác–ngôn ngữ' }, icon: 'scan', hue: 300, items: ['ViT', 'CLIP', 'VQA', 'Visual grounding', 'Multimodal learning'] },
+  { id: 'nlp', kind: 'ai', label: { en: 'NLP & LLMs', vi: 'NLP & LLM' }, icon: 'message', hue: 330, items: ['Tokenization', 'Prompt engineering', 'RAG'] },
+  { id: 'robot', kind: 'ai', label: { en: 'Robot Perception', vi: 'Nhận thức cho robot' }, icon: 'bot', hue: 150, items: ['Camera calibration', 'Stereo vision', 'RGB-D', '6-DoF pose', 'Visual SLAM'] },
+  { id: 'lang', kind: 'tools', label: { en: 'Programming Languages', vi: 'Ngôn ngữ lập trình' }, icon: 'code', hue: 40, items: ['Python', 'C', 'C++', 'Java', 'JavaScript', 'TypeScript', 'SQL', 'Bash'] },
+  { id: 'frameworks', kind: 'tools', label: { en: 'Frameworks & Libraries', vi: 'Framework & thư viện' }, icon: 'library', hue: 15, items: ['PyTorch', 'Torchvision', 'OpenCV', 'Hugging Face', 'YOLO', 'Scikit-learn', 'NumPy', 'Pandas', 'Matplotlib'] },
+  { id: 'tools', kind: 'tools', label: { en: 'Developer Tools', vi: 'Công cụ phát triển' }, icon: 'wrench', hue: 200, items: ['Git', 'GitHub', 'Linux', 'VS Code'] },
+];
 
-export const generalSkills = [
-  { area: { en: 'Programming languages', vi: 'Ngôn ngữ lập trình' }, items: 'Python · C · C++ · Java · JavaScript · TypeScript · SQL · Bash' },
-  { area: { en: 'Developer tools', vi: 'Công cụ phát triển' }, items: 'Git · GitHub · Linux · VS Code' },
-] as const;
+export type Certificate = {
+  id: string;
+  title: LocalizedText;
+  issuer: string;
+  /** e.g. '2026-03' */
+  date: string;
+  credentialUrl?: string;
+  /** Optional image in public/certificates/, e.g. 'certificates/deep-learning.png' */
+  image?: string;
+};
 
-/** Topics listed in the CV that are being studied for the planned AI work. */
-export const studyFocus = [
-  { area: { en: 'Computer vision', vi: 'Thị giác máy tính' }, items: 'Object detection · Segmentation · Tracking · Depth/pose estimation' },
-  { area: { en: 'Vision-language models', vi: 'Mô hình thị giác–ngôn ngữ' }, items: 'ViT · CLIP · VQA · Visual grounding · Multimodal learning' },
-  { area: { en: 'Robot perception', vi: 'Nhận thức cho robot' }, items: 'Camera calibration · Stereo vision · RGB-D · 6-DoF pose · Visual SLAM' },
-  { area: { en: 'Deep learning', vi: 'Học sâu' }, items: 'CNNs · RNNs · LSTMs · Transformers · Attention · Transfer learning · Fine-tuning' },
-  { area: { en: 'Machine learning & NLP', vi: 'Học máy & NLP' }, items: 'Supervised/unsupervised learning · Model evaluation · Tokenization · Prompt engineering · RAG' },
-  { area: { en: 'Frameworks', vi: 'Thư viện' }, items: 'PyTorch · Torchvision · OpenCV · Hugging Face · YOLO · Scikit-learn · NumPy · Pandas · Matplotlib' },
-] as const;
+/**
+ * Certificates page (#/certificates). Add an entry here when a certificate is ready, for example:
+ * { id: 'dl-spec', title: { en: 'Deep Learning Specialization', vi: 'Chuyên ngành Deep Learning' }, issuer: 'DeepLearning.AI', date: '2026-05', credentialUrl: 'https://…' }
+ */
+export const certificates: readonly Certificate[] = [];
 
 export type CourseIcon = 'sigma' | 'function' | 'grid' | 'dice' | 'network' | 'chart' | 'terminal' | 'code' | 'tree' | 'cpu' | 'layers' | 'git' | 'brain';
 export type Course = {
@@ -178,7 +170,7 @@ export const copy = {
   en: {
     skip: 'Skip to main content',
     navLabel: 'Primary',
-    nav: { about: 'About', projects: 'Work', studies: 'AI studies', focus: 'Skills', coursework: 'Coursework', education: 'Education', contact: 'Contact' },
+    nav: { about: 'About', projects: 'Projects', focus: 'Skills', coursework: 'Coursework', education: 'Education', certificates: 'Certificates', contact: 'Contact' },
     menuOpen: 'Open menu', menuClose: 'Close menu', homeLabel: 'Lê Võ Nghĩa Hiệp — home',
     availability: 'Open to AI engineering internships',
     role: 'Computer Engineering student at HCMUT',
@@ -186,7 +178,7 @@ export const copy = {
     educationLine: 'B.E. in Computer Engineering · HCMUT · Expected October 2028',
     focusLabel: 'Focus areas',
     focusAreas: ['Computer vision', 'Vision-language models', 'Robot perception'],
-    primaryCta: 'View selected work', cvCta: 'Download CV', github: 'GitHub',
+    primaryCta: 'View projects', cvCta: 'Download CV', github: 'GitHub',
     facts: [
       ['Program', 'B.E. Computer Engineering'],
       ['University', 'HCMUT · Junior'],
@@ -200,14 +192,15 @@ export const copy = {
     ],
     researchLabel: 'Research question',
     research: 'How does a robot ground “pick up the red cup on the left” in its camera view, then decide what to do?',
-    workKicker: 'Completed team projects', workTitle: 'Selected work', workLead: 'Each project lists the problem, my part of the team effort, the technical approach and the evidence.',
-    problem: 'Problem', contribution: 'My contribution', approach: 'Approach', outcome: 'Result', source: 'Source on GitHub', evidence: 'Project evidence',
-    studiesKicker: 'Next', studiesTitle: 'Planned AI studies', studiesLead: 'Ideas I intend to build next. None of them has started yet, so there are no demos or results.',
-    plannedStatus: 'Planned · not started', question: 'Question', deliverable: 'Intended deliverable',
-    focusKicker: 'Technical focus', focusTitle: 'Skills, by evidence',
-    appliedTitle: 'Applied in completed work', appliedLead: 'Each group links to the project where I used it.', usedIn: 'Used in',
-    generalTitle: 'Languages and tools',
-    studyTitle: 'Currently studying', studyLead: 'Topics from my CV that I am studying for the planned AI work. Not yet backed by a finished project.',
+    workKicker: 'Projects', workTitle: 'Projects', workLead: 'Personal projects and team-work projects, each with the problem, my part and the approach.',
+    personalTitle: 'Personal projects', teamTitle: 'Team-work projects',
+    personalEmpty: 'Personal projects are on the way. They will appear here as soon as they are published.',
+    problem: 'Problem', contribution: 'My contribution', approach: 'Approach', outcome: 'Result', source: 'Source on GitHub',
+    skillsKicker: 'Skills', skillsTitle: 'Skills', skillsLead: 'AI fields I work in, plus the languages, frameworks and tools I use.',
+    aiFields: 'AI fields', toolsTitle: 'Languages, frameworks & tools',
+    certKicker: 'Certificates', certTitle: 'Certificates', certLead: 'Courses and certifications I have completed, with links to verify them.',
+    certEmpty: 'Certificates will be added here soon.', certEmptyNote: 'Each one will list the issuer, the date and a link to verify it.',
+    certView: 'Verify credential', certBack: 'Back to portfolio', certIssued: 'Issued',
     courseKicker: 'Coursework', courseTitle: 'Courses by AI Engineer track', courseLead: 'Courses completed at HCMUT, grouped by the skill they build. Scores appear once I add them.',
     courseTabs: 'Course tracks', completed: 'Completed', upcoming: 'Upcoming', pending: 'Pending', scoreLabel: 'Score and grade',
     eduKicker: 'Education & honors', eduTitle: 'Education',
@@ -225,7 +218,7 @@ export const copy = {
   vi: {
     skip: 'Bỏ qua đến nội dung chính',
     navLabel: 'Điều hướng chính',
-    nav: { about: 'Giới thiệu', projects: 'Dự án', studies: 'Đề tài AI', focus: 'Kỹ năng', coursework: 'Học phần', education: 'Học vấn', contact: 'Liên hệ' },
+    nav: { about: 'Giới thiệu', projects: 'Dự án', focus: 'Kỹ năng', coursework: 'Học phần', education: 'Học vấn', certificates: 'Chứng chỉ', contact: 'Liên hệ' },
     menuOpen: 'Mở menu', menuClose: 'Đóng menu', homeLabel: 'Lê Võ Nghĩa Hiệp — trang chủ',
     availability: 'Đang tìm thực tập kỹ sư AI',
     role: 'Sinh viên Kỹ thuật Máy tính tại HCMUT',
@@ -233,7 +226,7 @@ export const copy = {
     educationLine: 'Kỹ sư Kỹ thuật Máy tính · HCMUT · Dự kiến tốt nghiệp tháng 10/2028',
     focusLabel: 'Hướng tập trung',
     focusAreas: ['Thị giác máy tính', 'Mô hình thị giác–ngôn ngữ', 'Nhận thức cho robot'],
-    primaryCta: 'Xem dự án tiêu biểu', cvCta: 'Tải CV', github: 'GitHub',
+    primaryCta: 'Xem dự án', cvCta: 'Tải CV', github: 'GitHub',
     facts: [
       ['Chương trình', 'Kỹ sư Kỹ thuật Máy tính'],
       ['Trường', 'HCMUT · Năm ba'],
@@ -247,14 +240,15 @@ export const copy = {
     ],
     researchLabel: 'Câu hỏi nghiên cứu',
     research: 'Robot định vị câu lệnh “nhặt chiếc cốc đỏ bên trái” trong khung hình camera như thế nào, rồi quyết định làm gì?',
-    workKicker: 'Dự án nhóm đã hoàn thành', workTitle: 'Dự án tiêu biểu', workLead: 'Mỗi dự án nêu bài toán, phần việc của mình trong nhóm, cách tiếp cận kỹ thuật và minh chứng.',
-    problem: 'Bài toán', contribution: 'Phần việc của mình', approach: 'Cách tiếp cận', outcome: 'Kết quả', source: 'Mã nguồn trên GitHub', evidence: 'Minh chứng dự án',
-    studiesKicker: 'Tiếp theo', studiesTitle: 'Đề tài AI dự kiến', studiesLead: 'Những ý tưởng mình dự định làm tiếp. Chưa đề tài nào bắt đầu nên chưa có demo hay kết quả.',
-    plannedStatus: 'Dự kiến · chưa bắt đầu', question: 'Câu hỏi', deliverable: 'Sản phẩm dự kiến',
-    focusKicker: 'Năng lực kỹ thuật', focusTitle: 'Kỹ năng theo minh chứng',
-    appliedTitle: 'Đã áp dụng trong dự án', appliedLead: 'Mỗi nhóm kỹ năng dẫn tới dự án đã dùng nó.', usedIn: 'Dùng trong',
-    generalTitle: 'Ngôn ngữ và công cụ',
-    studyTitle: 'Đang học', studyLead: 'Các chủ đề trong CV mà mình đang học để chuẩn bị cho đề tài AI. Chưa có dự án hoàn chỉnh làm minh chứng.',
+    workKicker: 'Dự án', workTitle: 'Dự án', workLead: 'Dự án cá nhân và dự án nhóm, mỗi dự án nêu bài toán, phần việc của mình và cách tiếp cận.',
+    personalTitle: 'Dự án cá nhân', teamTitle: 'Dự án nhóm',
+    personalEmpty: 'Các dự án cá nhân đang được hoàn thiện và sẽ xuất hiện ở đây khi công bố.',
+    problem: 'Bài toán', contribution: 'Phần việc của mình', approach: 'Cách tiếp cận', outcome: 'Kết quả', source: 'Mã nguồn trên GitHub',
+    skillsKicker: 'Kỹ năng', skillsTitle: 'Kỹ năng', skillsLead: 'Các lĩnh vực AI mình theo đuổi, cùng ngôn ngữ, framework và công cụ mình sử dụng.',
+    aiFields: 'Lĩnh vực AI', toolsTitle: 'Ngôn ngữ, framework & công cụ',
+    certKicker: 'Chứng chỉ', certTitle: 'Chứng chỉ', certLead: 'Các khóa học và chứng chỉ mình đã hoàn thành, kèm link để xác minh.',
+    certEmpty: 'Chứng chỉ sẽ sớm được cập nhật tại đây.', certEmptyNote: 'Mỗi chứng chỉ sẽ ghi đơn vị cấp, thời gian và link xác minh.',
+    certView: 'Xác minh chứng chỉ', certBack: 'Quay lại portfolio', certIssued: 'Cấp ngày',
     courseKicker: 'Học phần', courseTitle: 'Học phần theo hướng kỹ sư AI', courseLead: 'Các học phần đã học tại HCMUT, nhóm theo kỹ năng mà chúng xây dựng. Điểm sẽ hiển thị khi mình cập nhật.',
     courseTabs: 'Nhóm học phần', completed: 'Đã hoàn thành', upcoming: 'Sắp học', pending: 'Chưa cập nhật', scoreLabel: 'Điểm và xếp loại',
     eduKicker: 'Học vấn & thành tích', eduTitle: 'Học vấn',

@@ -1,0 +1,41 @@
+/* 3D skill cards. Each card gets its own hue via --h. */
+.sk { display: grid; gap: 20px; }
+.sk-group-title { display: flex; align-items: center; gap: 16px; margin: 12px 0 0; font: 500 12px/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sk-group-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--ring), transparent); }
+.sk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; perspective: 1100px; }
+.sk-slot { animation: sk-float 6s ease-in-out infinite alternate; animation-delay: var(--d, 0s); transform-style: preserve-3d; }
+@keyframes sk-float { from { transform: translateY(-5px) rotateX(2deg); } to { transform: translateY(5px) rotateX(-2deg); } }
+
+.sk-card { --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 0%;
+  --c1: hsl(var(--h) 90% 66%); --c2: hsl(calc(var(--h) + 40) 85% 58%); --tint: hsl(var(--h) 90% 60% / .14);
+  position: relative; height: 100%; min-height: 220px; padding: 24px 22px 22px; border-radius: 18px;
+  background: linear-gradient(160deg, var(--tint), transparent 55%), var(--surface);
+  box-shadow: 0 0 0 1px var(--ring), 0 24px 48px -30px hsl(var(--h) 80% 40% / .55);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1), box-shadow .4s; }
+.sk-card.is-live { transition: transform .12s linear, box-shadow .4s; box-shadow: 0 0 0 1px hsl(var(--h) 80% 60% / .55), 0 30px 60px -28px hsl(var(--h) 80% 45% / .7); }
+html[data-theme="light"] .sk-card { --c1: hsl(var(--h) 75% 48%); --c2: hsl(calc(var(--h) + 40) 70% 42%); --tint: hsl(var(--h) 85% 55% / .1); }
+.sk-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(135deg, var(--c1), transparent 40%, transparent 60%, var(--c2)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .55; pointer-events: none; }
+.sk-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(320px circle at var(--gx) var(--gy), hsl(var(--h) 100% 75% / .18), transparent 60%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.sk-card.is-live .sk-glare { opacity: 1; }
+
+/* Icon block: an extruded tile raised off the card (translateZ) that slowly turns. */
+.sk-cube { position: relative; width: 52px; height: 52px; transform-style: preserve-3d; transform: translateZ(46px) rotateX(10deg) rotateY(-16deg); animation: sk-spin 7s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+@keyframes sk-spin { to { transform: translateZ(46px) rotateX(-6deg) rotateY(16deg); } }
+.sk-face { position: absolute; inset: 0; border-radius: 14px; }
+.sk-front { display: grid; place-items: center; background: linear-gradient(140deg, var(--c1), var(--c2)); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 1px 1px 0 hsl(var(--h) 60% 38%), 2px 2px 0 hsl(var(--h) 60% 34%), 3px 3px 0 hsl(var(--h) 60% 30%), 4px 4px 0 hsl(var(--h) 60% 26%), 10px 14px 24px -6px hsl(var(--h) 80% 30% / .6); }
+.sk-front svg { width: 26px; height: 26px; stroke-width: 1.8; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+
+.sk-card h4 { margin: 22px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; transform: translateZ(30px); }
+.sk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; transform: translateZ(22px); transform-style: preserve-3d; }
+.sk-chips li { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); box-shadow: inset 0 0 0 1px var(--ring); color: var(--text-2); font: 12px/1.6 var(--font-mono); transition: transform .35s cubic-bezier(.34, 1.45, .64, 1), box-shadow .3s, color .3s; transition-delay: calc(var(--i) * 25ms); }
+.sk-card.is-live .sk-chips li { transform: translateZ(14px); color: var(--text); box-shadow: inset 0 0 0 1px hsl(var(--h) 80% 60% / .45); }
+.sk-count { position: absolute; top: 20px; right: 20px; color: var(--muted); font-size: 12px; transform: translateZ(20px); }
+
+@media (max-width: 1023px) { .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .sk-grid { grid-template-columns: 1fr; } .sk-card { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk-slot, .sk-cube { animation: none; }
+  .sk-card, .sk-chips li { transition: none; }
+}
