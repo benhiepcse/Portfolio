@@ -111,46 +111,62 @@ export type Certificate = {
  */
 export const certificates: readonly Certificate[] = [];
 
-export type CourseIcon = 'sigma' | 'function' | 'grid' | 'dice' | 'network' | 'chart' | 'terminal' | 'code' | 'tree' | 'cpu' | 'layers' | 'git' | 'brain';
+export type CourseIcon = 'sigma' | 'function' | 'grid' | 'dice' | 'network' | 'chart' | 'terminal' | 'code' | 'tree' | 'cpu' | 'layers' | 'git' | 'brain'
+  | 'atom' | 'flask' | 'beaker' | 'binary' | 'chip' | 'circuit' | 'users';
 export type Course = {
   id: string;
   name: LocalizedText;
   icon: CourseIcon;
   status: 'completed' | 'upcoming';
-  /** Owner-supplied only. Leave undefined until provided. */
+  /** From the owner's HCMUT transcript. Leave undefined until provided. */
   code?: string;
+  /** 10-point scale, as printed on the transcript. */
   score?: string;
+  /** Letter grade, as printed on the transcript. */
   grade?: string;
 };
 export type CourseTrack = { id: string; label: LocalizedText; courses: readonly Course[] };
 
-/** The 13 courses listed in the CV, grouped into AI Engineer tracks. Scores stay empty until the owner supplies them. */
+/**
+ * Technical courses from the HCMUT transcript (up to semester 2025–2026/3) plus the CV's relevant coursework,
+ * grouped into AI Engineer tracks. Political theory, law, physical education, defence education and student
+ * activities are left out because they do not map to an AI Engineer skill.
+ * Mathematical Modeling, Operating Systems and Software Engineering are in the CV but have no grade on the
+ * transcript pages provided, so they stay "Pending".
+ */
 export const courseTracks: readonly CourseTrack[] = [
   {
-    id: 'math', label: { en: 'Math & Modeling', vi: 'Toán & Mô hình' }, courses: [
-      { id: 'calc1', name: { en: 'Calculus 1', vi: 'Giải tích 1' }, icon: 'function', status: 'completed' },
-      { id: 'calc2', name: { en: 'Calculus 2', vi: 'Giải tích 2' }, icon: 'function', status: 'completed' },
-      { id: 'linalg', name: { en: 'Linear Algebra', vi: 'Đại số tuyến tính' }, icon: 'grid', status: 'completed' },
-      { id: 'prob', name: { en: 'Probability and Statistics', vi: 'Xác suất và thống kê' }, icon: 'dice', status: 'completed' },
+    id: 'math', label: { en: 'Math & Science', vi: 'Toán & Khoa học' }, courses: [
+      { id: 'calc1', code: 'MT1003', score: '8.1', grade: 'B+', name: { en: 'Calculus 1', vi: 'Giải tích 1' }, icon: 'function', status: 'completed' },
+      { id: 'calc2', code: 'MT1005', score: '9.4', grade: 'A', name: { en: 'Calculus 2', vi: 'Giải tích 2' }, icon: 'function', status: 'completed' },
+      { id: 'linalg', code: 'MT1007', score: '7.9', grade: 'B', name: { en: 'Linear Algebra', vi: 'Đại số tuyến tính' }, icon: 'grid', status: 'completed' },
+      { id: 'prob', code: 'MT2013', score: '9.1', grade: 'A', name: { en: 'Probability and Statistics', vi: 'Xác suất và thống kê' }, icon: 'dice', status: 'completed' },
+      { id: 'discrete', code: 'CO1007', score: '6.8', grade: 'C+', name: { en: 'Discrete Structures for Computing', vi: 'Cấu trúc rời rạc cho khoa học máy tính' }, icon: 'network', status: 'completed' },
       { id: 'model', name: { en: 'Mathematical Modeling', vi: 'Mô hình hóa toán học' }, icon: 'chart', status: 'completed' },
-      { id: 'discrete', name: { en: 'Discrete Structures for Computing', vi: 'Cấu trúc rời rạc cho khoa học máy tính' }, icon: 'network', status: 'completed' },
+      { id: 'phys1', code: 'PH1003', score: '6.6', grade: 'C+', name: { en: 'General Physics 1', vi: 'Vật lý 1' }, icon: 'atom', status: 'completed' },
+      { id: 'physlab', code: 'PH1007', score: '9', grade: 'A', name: { en: 'Physics Laboratory', vi: 'Thí nghiệm vật lý' }, icon: 'beaker', status: 'completed' },
+      { id: 'chem', code: 'CH1003', score: '9.3', grade: 'A', name: { en: 'General Chemistry', vi: 'Hóa đại cương' }, icon: 'flask', status: 'completed' },
     ],
   },
   {
     id: 'programming', label: { en: 'Programming & Algorithms', vi: 'Lập trình & Giải thuật' }, courses: [
-      { id: 'intro', name: { en: 'Introduction to Computing', vi: 'Nhập môn điện toán' }, icon: 'terminal', status: 'completed' },
-      { id: 'pf', name: { en: 'Programming Fundamentals', vi: 'Kỹ thuật lập trình' }, icon: 'code', status: 'completed' },
-      { id: 'dsa', name: { en: 'Data Structures and Algorithms', vi: 'Cấu trúc dữ liệu và giải thuật' }, icon: 'tree', status: 'completed' },
+      { id: 'intro', code: 'CO1005', score: '8.8', grade: 'A', name: { en: 'Introduction to Computing', vi: 'Nhập môn điện toán' }, icon: 'terminal', status: 'completed' },
+      { id: 'pf', code: 'CO1027', score: '8.2', grade: 'B+', name: { en: 'Programming Fundamentals', vi: 'Kỹ thuật lập trình' }, icon: 'code', status: 'completed' },
+      { id: 'dsa', code: 'CO2003', score: '8.2', grade: 'B+', name: { en: 'Data Structures and Algorithms', vi: 'Cấu trúc dữ liệu và giải thuật' }, icon: 'tree', status: 'completed' },
     ],
   },
   {
     id: 'systems', label: { en: 'Computer Systems', vi: 'Hệ thống máy tính' }, courses: [
-      { id: 'arch', name: { en: 'Computer Architecture', vi: 'Kiến trúc máy tính' }, icon: 'cpu', status: 'completed' },
+      { id: 'digital', code: 'CO1023', score: '7.8', grade: 'B', name: { en: 'Digital Systems', vi: 'Hệ thống số' }, icon: 'binary', status: 'completed' },
+      { id: 'hdl', code: 'CO1025', score: '8.8', grade: 'A', name: { en: 'Logic Design with HDL', vi: 'Thiết kế luận lý với HDL' }, icon: 'chip', status: 'completed' },
+      { id: 'circuits', code: 'CO2103', score: '7.4', grade: 'B', name: { en: 'Electrical and Electronic Circuits', vi: 'Mạch điện - điện tử' }, icon: 'circuit', status: 'completed' },
+      { id: 'arch', code: 'CO2007', score: '8.2', grade: 'B+', name: { en: 'Computer Architecture', vi: 'Kiến trúc máy tính' }, icon: 'cpu', status: 'completed' },
       { id: 'os', name: { en: 'Operating Systems', vi: 'Hệ điều hành' }, icon: 'layers', status: 'completed' },
     ],
   },
   {
     id: 'software', label: { en: 'Software Engineering', vi: 'Công nghệ phần mềm' }, courses: [
+      { id: 'proskills', code: 'CO2001', score: '10', grade: 'A+', name: { en: 'Professional Skills for Engineers', vi: 'Kỹ năng chuyên nghiệp cho kỹ sư' }, icon: 'users', status: 'completed' },
       { id: 'se', name: { en: 'Software Engineering', vi: 'Công nghệ phần mềm' }, icon: 'git', status: 'completed' },
     ],
   },
@@ -201,7 +217,7 @@ export const copy = {
     certKicker: 'Certificates', certTitle: 'Certificates', certLead: 'Courses and certifications I have completed, with links to verify them.',
     certEmpty: 'Certificates will be added here soon.', certEmptyNote: 'Each one will list the issuer, the date and a link to verify it.',
     certView: 'Verify credential', certIssued: 'Issued',
-    courseKicker: 'Coursework', courseTitle: 'Courses by AI Engineer track', courseLead: 'Courses completed at HCMUT, grouped by the skill they build. Scores appear once I add them.',
+    courseKicker: 'Coursework', courseTitle: 'Courses by AI Engineer track', courseLead: 'Technical courses at HCMUT, grouped by the skill they build, with the score (10-point scale) and letter grade from my transcript.',
     courseTabs: 'Course tracks', completed: 'Completed', upcoming: 'Upcoming', pending: 'Pending', scoreLabel: 'Score and grade',
     eduKicker: 'Education & honors', eduTitle: 'Education',
     university: 'Ho Chi Minh City University of Technology (HCMUT)', degree: 'Bachelor of Engineering in Computer Engineering',
@@ -213,7 +229,7 @@ export const copy = {
     newTab: 'opens in a new tab', opening: 'Opening in a new tab…', opened: 'Opened in a new tab', openingMail: 'Opening your email app…', cvRequested: 'CV download requested', calling: 'Opening your phone app…',
     emailMe: 'Email me', phone: 'Phone', location: 'Location', back: 'Back to top',
     languageLabel: 'Language', languageChanged: 'Language: ', themeLabel: 'Dark mode', dismiss: 'Dismiss',
-    utilityMenu: 'Settings', utilityOpen: 'Open settings menu', utilityClose: 'Close settings menu', themeDark: 'Dark', themeLight: 'Light',
+    utilityMenu: 'Settings', settingsDone: 'Done', settingsSaved: 'Settings saved', utilityOpen: 'Open settings menu', utilityClose: 'Close settings menu', themeDark: 'Dark', themeLight: 'Light',
   },
   vi: {
     skip: 'Bỏ qua đến nội dung chính',
@@ -249,7 +265,7 @@ export const copy = {
     certKicker: 'Chứng chỉ', certTitle: 'Chứng chỉ', certLead: 'Các khóa học và chứng chỉ mình đã hoàn thành, kèm link để xác minh.',
     certEmpty: 'Chứng chỉ sẽ sớm được cập nhật tại đây.', certEmptyNote: 'Mỗi chứng chỉ sẽ ghi đơn vị cấp, thời gian và link xác minh.',
     certView: 'Xác minh chứng chỉ', certIssued: 'Cấp ngày',
-    courseKicker: 'Học phần', courseTitle: 'Học phần theo hướng kỹ sư AI', courseLead: 'Các học phần đã học tại HCMUT, nhóm theo kỹ năng mà chúng xây dựng. Điểm sẽ hiển thị khi mình cập nhật.',
+    courseKicker: 'Học phần', courseTitle: 'Học phần theo hướng kỹ sư AI', courseLead: 'Các học phần kỹ thuật tại HCMUT, nhóm theo kỹ năng mà chúng xây dựng, kèm điểm hệ 10 và điểm chữ theo bảng điểm.',
     courseTabs: 'Nhóm học phần', completed: 'Đã hoàn thành', upcoming: 'Sắp học', pending: 'Chưa cập nhật', scoreLabel: 'Điểm và xếp loại',
     eduKicker: 'Học vấn & thành tích', eduTitle: 'Học vấn',
     university: 'Trường Đại học Bách khoa – ĐHQG TP.HCM (HCMUT)', degree: 'Kỹ sư Kỹ thuật Máy tính',
@@ -261,7 +277,7 @@ export const copy = {
     newTab: 'mở trong tab mới', opening: 'Đang mở trong tab mới…', opened: 'Đã mở trong tab mới', openingMail: 'Đang mở ứng dụng email…', cvRequested: 'Đã yêu cầu tải CV', calling: 'Đang mở ứng dụng gọi điện…',
     emailMe: 'Gửi email', phone: 'Điện thoại', location: 'Địa điểm', back: 'Lên đầu trang',
     languageLabel: 'Ngôn ngữ', languageChanged: 'Ngôn ngữ: ', themeLabel: 'Chế độ tối', dismiss: 'Đóng',
-    utilityMenu: 'Cài đặt', utilityOpen: 'Mở menu cài đặt', utilityClose: 'Đóng menu cài đặt', themeDark: 'Tối', themeLight: 'Sáng',
+    utilityMenu: 'Cài đặt', settingsDone: 'Xong', settingsSaved: 'Đã lưu cài đặt', utilityOpen: 'Mở menu cài đặt', utilityClose: 'Đóng menu cài đặt', themeDark: 'Tối', themeLight: 'Sáng',
   },
 } as const;
 

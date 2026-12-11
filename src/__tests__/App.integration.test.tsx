@@ -73,9 +73,9 @@ describe('AI Engineer portfolio', () => {
     fab.focus();
     await user.keyboard('{Enter}');
     expect(fab).toHaveAttribute('aria-expanded', 'true');
-    await user.keyboard('{ArrowDown}{ArrowDown}');
-    expect(screen.getByRole('button', { name: 'Language' })).toHaveFocus();
-    await user.keyboard('{Enter}');
+    // Opened from the keyboard: focus lands on the first control (Appearance switch); Tab reaches Language.
+    expect(screen.getByRole('switch', { name: /dark mode/i })).toHaveFocus();
+    await user.keyboard('{Tab}');
     const trigger = screen.getByRole('button', { name: /language: english/i });
     expect(trigger).toHaveFocus();
     await user.keyboard('{ArrowDown}');
@@ -86,7 +86,7 @@ describe('AI Engineer portfolio', () => {
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('heading', { level: 2, name: /^dự án$/i })).toBeInTheDocument();
-    // The parent menu stays open while the language is chosen.
+    // The Settings sheet stays open while the language is chosen.
     expect(screen.getByRole('button', { name: /đóng menu cài đặt/i })).toHaveAttribute('aria-expanded', 'true');
   });
 
@@ -94,7 +94,7 @@ describe('AI Engineer portfolio', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /open settings menu/i }));
-    await user.click(screen.getByRole('button', { name: 'Language' }));
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
     const trigger = screen.getByRole('button', { name: /language: english/i });
     await user.click(trigger);
     expect(screen.getByRole('listbox')).toBeInTheDocument();
@@ -111,7 +111,7 @@ describe('Portfolio interaction controls', () => {
     render(<App />);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /open settings menu/i }));
-    await user.click(screen.getByRole('button', { name: 'Appearance' }));
+    expect(within(screen.getByRole('dialog', { name: 'Settings' })).getByRole('group', { name: 'Appearance' })).toBeInTheDocument();
     const toggle = screen.getByRole('switch', { name: /dark mode/i });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     await user.click(toggle);
@@ -120,21 +120,26 @@ describe('Portfolio interaction controls', () => {
     expect(localStorage.getItem('portfolio-theme')).toBe('light');
   });
 
-  it('keeps utility items out of the tab order while closed and closes with Escape or an outside click', async () => {
+  it('keeps the closed Settings sheet out of the tab order and closes with Escape, Done or an outside click', async () => {
     const user = userEvent.setup();
     render(<App />);
     const fab = screen.getByRole('button', { name: /open settings menu/i });
-    const items = Array.from(document.querySelectorAll<HTMLButtonElement>('.u460-a'));
-    expect(items).toHaveLength(2);
-    expect(items.every(item => item.tabIndex === -1)).toBe(true);
+    const sheet = document.querySelector<HTMLElement>('.u410-s')!;
+    expect(sheet).toHaveAttribute('inert');
+    expect(sheet).toHaveAttribute('aria-hidden', 'true');
     await user.click(fab);
-    expect(items.every(item => item.tabIndex === 0)).toBe(true);
+    expect(sheet).not.toHaveAttribute('inert');
+    expect(within(sheet).getByRole('group', { name: 'Language' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(fab).toHaveAttribute('aria-expanded', 'false');
     expect(fab).toHaveFocus();
     await user.click(fab);
     await user.click(document.querySelector('#about h2')!);
     expect(fab).toHaveAttribute('aria-expanded', 'false');
+    await user.click(fab);
+    await user.click(within(sheet).getByRole('button', { name: 'Done' }));
+    expect(document.querySelector('.u410-live')).toHaveTextContent('Settings saved');
+    expect(document.querySelector('.u410-go')).toHaveClass('is-ok');
   });
 
   it('opens the full-screen menu and closes it with Escape', async () => {
@@ -154,11 +159,15 @@ describe('Portfolio interaction controls', () => {
     render(<App />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map(tab => tab.textContent)).toEqual([
-      'Math & Modeling6', 'Programming & Algorithms3', 'Computer Systems2', 'Software Engineering1', 'AI / ML1',
+      'Math & Science9', 'Programming & Algorithms3', 'Computer Systems5', 'Software Engineering2', 'AI / ML1',
     ]);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Linear Algebra');
-    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0);
+    const panel = screen.getByRole('tabpanel');
+    expect(panel).toHaveTextContent('Linear Algebra');
+    // Transcript data: code, score and letter grade; courses without a grade stay Pending.
+    expect(within(panel).getByText(/MT1003/)).toBeInTheDocument();
+    expect(within(panel).getByLabelText('Score and grade: 9.4 A')).toBeInTheDocument();
+    expect(within(panel).getAllByText('Pending')).toHaveLength(1);
     tabs[0].focus();
     await user.keyboard('{ArrowLeft}');
     expect(tabs[4]).toHaveAttribute('aria-selected', 'true');

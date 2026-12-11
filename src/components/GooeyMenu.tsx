@@ -1,14 +1,15 @@
-// Lucian UX/UI Prompt #460 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#460
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+// Lucian UX/UI Prompts #460 (floating button) and #410 (settings sheet) · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Settings2 } from 'lucide-react';
 import type { Locale, LocalizedText } from '../data/portfolio';
 import { prefersReducedMotion } from './motion';
 import './GooeyMenu.css';
 
 /**
- * One entry in the floating utility menu.
- * - `render` shows a panel next to the menu (the menu stays open while it is in use).
- * - `onSelect` runs an action and closes the menu.
- * Add a feature by declaring one more item; the menu's structure and animation do not change.
+ * One row in the Settings sheet.
+ * - `render` shows a control on the right of the row (switch, picker…).
+ * - `onSelect` turns the row into a button that runs an action.
+ * Add a feature by declaring one more item; the sheet's structure and animation do not change.
  */
 export type UtilityItem = {
   id: string;
@@ -18,45 +19,25 @@ export type UtilityItem = {
   onSelect?: () => void;
 };
 
-type Labels = { menu: string; open: string; close: string };
+type Labels = { menu: string; open: string; close: string; done: string; saved: string };
 
-const R_BASE = 94;
-const MARGIN_DEG = 15;
-
-/** Fan the items toward the side of the viewport that has room (away from the nearest corner). */
-function fanOffsets(count: number, rect: DOMRect | null) {
-  const cx = rect ? rect.left + rect.width / 2 : window.innerWidth;
-  const cy = rect ? rect.top + rect.height / 2 : window.innerHeight;
-  const toLeft = cx > window.innerWidth / 2;
-  const toUp = cy > window.innerHeight / 2;
-  const from = toLeft ? 180 : toUp ? 360 : 0;
-  const to = toUp ? 270 : 90;
-  const sign = Math.sign(to - from);
-  const start = from + sign * MARGIN_DEG;
-  const end = to - sign * MARGIN_DEG;
-  const radius = R_BASE + Math.max(0, count - 4) * 22;
-  return Array.from({ length: count }, (_, i) => {
-    const deg = count === 1 ? (start + end) / 2 : start + ((end - start) * i) / (count - 1);
-    const a = (deg * Math.PI) / 180;
-    return { x: +(Math.cos(a) * radius).toFixed(1), y: +(Math.sin(a) * radius).toFixed(1) };
-  });
-}
-
-export function GooeyMenu({ items, locale, labels }: { items: UtilityItem[]; locale: Locale; labels: Labels }) {
+/**
+ * Floating button (#460 blob, + turns into ×) that opens the Settings sheet (#410).
+ * `changeKey` should change whenever a setting changes so the emblem can react.
+ */
+export function GooeyMenu({ items, locale, labels, changeKey }: { items: UtilityItem[]; locale: Locale; labels: Labels; changeKey: string }) {
   const uid = useId().replace(/:/g, '');
   const [open, setOpenState] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
-  const [hover, setHover] = useState(-1);
-  const [offsets, setOffsets] = useState(() => items.map(() => ({ x: 0, y: 0 })));
-  const [gooOn, setGooOn] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [live, setLive] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const fab = useRef<HTMLButtonElement>(null);
   const fabBlob = useRef<HTMLElement>(null);
-  const blobs = useRef<(HTMLElement | null)[]>([]);
-  const actions = useRef<(HTMLButtonElement | null)[]>([]);
-  const panel = useRef<HTMLDivElement>(null);
-  const gooTimer = useRef(0);
+  const sheet = useRef<HTMLDivElement>(null);
+  const emblem = useRef<HTMLSpanElement>(null);
   const openRef = useRef(false);
+  const focusSheet = useRef(false);
+  const timers = useRef<number[]>([]);
 
   const squish = (k: number) => {
     if (prefersReducedMotion() || !fabBlob.current?.animate) return;
@@ -65,27 +46,37 @@ export function GooeyMenu({ items, locale, labels }: { items: UtilityItem[]; loc
       { duration: 560, easing: 'ease-out' },
     );
   };
+  const bump = (cls: 'is-hop' | 'is-tap') => {
+    const node = emblem.current;
+    if (!node) return;
+    node.classList.remove('is-hop', 'is-tap');
+    void node.getBoundingClientRect();
+    node.classList.add(cls);
+  };
 
   const setOpen = useCallback((value: boolean, focusFab?: boolean) => {
-    if (openRef.current === value) { if (!value && focusFab) fab.current?.focus({ preventScroll: true }); return; }
-    openRef.current = value;
-    window.clearTimeout(gooTimer.current);
-    if (value) {
-      setOffsets(fanOffsets(items.length, fab.current?.getBoundingClientRect() ?? null));
-      setGooOn(true);
-    } else {
-      gooTimer.current = window.setTimeout(() => { if (!openRef.current) setGooOn(false); }, prefersReducedMotion() ? 0 : 900);
-      setActive(null);
+    if (openRef.current !== value) {
+      openRef.current = value;
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      setSaved(false);
+      setOpenState(value);
+      squish(value ? 0.86 : 0.9);
     }
-    setHover(-1);
-    setOpenState(value);
-    squish(value ? 0.86 : 0.9);
     if (!value && focusFab) fab.current?.focus({ preventScroll: true });
-  }, [items.length]);
+  }, []);
 
-  useEffect(() => () => window.clearTimeout(gooTimer.current), []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // Click or tap outside closes the menu.
+  // A setting changed: the emblem gives a little tap.
+  const firstKey = useRef(changeKey);
+  useEffect(() => {
+    if (changeKey === firstKey.current) return;
+    firstKey.current = changeKey;
+    if (openRef.current) bump('is-tap');
+  }, [changeKey]);
+
+  // Click or tap outside closes the sheet.
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
@@ -93,63 +84,29 @@ export function GooeyMenu({ items, locale, labels }: { items: UtilityItem[]; loc
     return () => document.removeEventListener('pointerdown', outside, true);
   }, [open, setOpen]);
 
-  // Move focus into a panel opened from the keyboard.
-  const focusPanel = useRef(false);
+  // Opened from the keyboard: move focus to the first control in the sheet.
   useLayoutEffect(() => {
-    if (!active || !focusPanel.current) return;
-    focusPanel.current = false;
-    panel.current?.querySelector<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])')?.focus({ preventScroll: true });
-  }, [active]);
+    if (!open || !focusSheet.current) return;
+    focusSheet.current = false;
+    sheet.current?.querySelector<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])')?.focus({ preventScroll: true });
+  }, [open]);
 
-  function choose(index: number, viaKeyboard: boolean) {
-    const item = items[index];
-    if (!openRef.current) return;
-    const { x, y } = offsets[index];
-    const blob = blobs.current[index];
-    if (!prefersReducedMotion() && blob?.animate) {
-      blob.animate(
-        [{ transform: `translate(${x}px,${y}px) scale(1.1)` }, { transform: `translate(${x}px,${y}px) scale(1.28)` }, { transform: `translate(${x}px,${y}px) scale(1)` }],
-        { duration: 260, easing: 'ease-out' },
-      );
-    }
-    if (item.render) {
-      focusPanel.current = viaKeyboard;
-      setActive(current => (current === item.id ? null : item.id));
-      return;
-    }
-    const hadFocus = document.activeElement === actions.current[index];
-    window.setTimeout(() => {
-      if (!root.current?.isConnected) return;
-      item.onSelect?.();
-      setOpen(false, hadFocus);
-    }, prefersReducedMotion() ? 0 : 200);
+  function done() {
+    if (saved) return;
+    setSaved(true);
+    bump('is-hop');
+    setLive(labels.saved);
+    const hadFocus = sheet.current?.contains(document.activeElement) ?? false;
+    timers.current.push(window.setTimeout(() => setOpen(false, hadFocus), prefersReducedMotion() ? 600 : 1100));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (!openRef.current) return;
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && openRef.current) {
       event.preventDefault();
       event.stopPropagation();
-      if (active) {
-        const index = items.findIndex(item => item.id === active);
-        setActive(null);
-        actions.current[index]?.focus({ preventScroll: true });
-      } else {
-        setOpen(false, true);
-      }
-      return;
-    }
-    const index = actions.current.indexOf(document.activeElement as HTMLButtonElement);
-    const onToggle = document.activeElement === fab.current;
-    if ((index >= 0 || onToggle) && /^Arrow(Left|Up|Right|Down)$/.test(event.key)) {
-      event.preventDefault();
-      const d = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
-      const n = items.length;
-      actions.current[index < 0 ? (d > 0 ? 0 : n - 1) : (index + d + n) % n]?.focus({ preventScroll: true });
+      setOpen(false, true);
     }
   }
-
-  const activeItem = items.find(item => item.id === active);
 
   return (
     <div
@@ -161,26 +118,9 @@ export function GooeyMenu({ items, locale, labels }: { items: UtilityItem[]; loc
         if (openRef.current && next && !root.current?.contains(next)) setOpen(false);
       }}
     >
-      <svg className="u460-defs" aria-hidden="true" focusable="false">
-        <filter id={uid + 'g'} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b" />
-          <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" result="g" />
-          <feComposite in="SourceGraphic" in2="g" operator="atop" />
-        </filter>
-      </svg>
       <div className="u460-st">
         <div className="u460-sh" aria-hidden="true">
-          <div className="u460-goo" style={gooOn ? { filter: `url(#${uid}g)` } : undefined}>
-            {items.map((item, i) => (
-              <i
-                key={item.id}
-                ref={node => { blobs.current[i] = node; }}
-                className={'u460-bb' + (hover === i ? ' is-hov' : '') + (active === item.id ? ' is-act' : '')}
-                style={{ '--u460-i': i, '--u460-n': items.length, '--u460-tx': open ? offsets[i].x + 'px' : '0px', '--u460-ty': open ? offsets[i].y + 'px' : '0px' } as CSSProperties}
-              />
-            ))}
-            <i ref={fabBlob} className="u460-bb is-fab" />
-          </div>
+          <i ref={fabBlob} className="u460-bb is-fab" />
         </div>
         <button
           ref={fab}
@@ -188,41 +128,43 @@ export function GooeyMenu({ items, locale, labels }: { items: UtilityItem[]; loc
           className="u460-fab"
           aria-label={open ? labels.close : labels.open}
           aria-expanded={open}
-          aria-controls={uid + 'm'}
-          onClick={() => setOpen(!openRef.current)}
+          aria-controls={uid + 's'}
+          aria-haspopup="dialog"
+          onClick={event => { focusSheet.current = event.detail === 0; setOpen(!openRef.current); }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
-        <div className="u460-ic" id={uid + 'm'} role="group" aria-label={labels.menu}>
-          {items.map((item, i) => (
-            <button
-              key={item.id}
-              ref={node => { actions.current[i] = node; }}
-              type="button"
-              className={'u460-a' + (active === item.id ? ' is-act' : '')}
-              style={{ '--u460-i': i, '--u460-n': items.length, '--u460-tx': open ? offsets[i].x + 'px' : '0px', '--u460-ty': open ? offsets[i].y + 'px' : '0px' } as CSSProperties}
-              aria-label={item.label[locale]}
-              title={item.label[locale]}
-              tabIndex={open ? 0 : -1}
-              aria-hidden={open ? undefined : true}
-              {...(item.render ? { 'aria-expanded': active === item.id, 'aria-controls': uid + 'p' } : {})}
-              onPointerEnter={() => { if (openRef.current) setHover(i); }}
-              onPointerLeave={() => setHover(-1)}
-              onFocus={() => { if (openRef.current) setHover(i); }}
-              onBlur={() => setHover(-1)}
-              onClick={event => choose(i, event.detail === 0)}
-            >
-              {item.icon}
-            </button>
-          ))}
-        </div>
       </div>
-      {open && activeItem?.render && (
-        <div ref={panel} id={uid + 'p'} className="u460-panel" role="group" aria-label={activeItem.label[locale]} key={activeItem.id}>
-          <p className="u460-panel-title">{activeItem.label[locale]}</p>
-          {activeItem.render()}
+
+      <div
+        ref={sheet}
+        id={uid + 's'}
+        className="u410-s"
+        role="dialog"
+        aria-labelledby={uid + 't'}
+        aria-hidden={open ? undefined : true}
+        inert={!open}
+      >
+        <div className="u410-hd">
+          <span ref={emblem} className="u410-ck" aria-hidden="true" onAnimationEnd={() => emblem.current?.classList.remove('is-hop', 'is-tap')}><Settings2 /></span>
+          <b id={uid + 't'}>{labels.menu}</b>
         </div>
-      )}
+        {items.map(item => item.onSelect ? (
+          <button key={item.id} type="button" className="u410-r is-action" onClick={() => { item.onSelect?.(); setOpen(false, true); }}>
+            <span className="u410-lb"><span className="u410-ic" aria-hidden="true">{item.icon}</span>{item.label[locale]}</span>
+          </button>
+        ) : (
+          <div key={item.id} className="u410-r" role="group" aria-label={item.label[locale]}>
+            <span className="u410-lb"><span className="u410-ic" aria-hidden="true">{item.icon}</span>{item.label[locale]}</span>
+            <span className="u410-ctl">{item.render?.()}</span>
+          </div>
+        ))}
+        <button type="button" className={'u410-go' + (saved ? ' is-ok' : '')} onClick={done}>
+          <span>{labels.done}</span>
+          <span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>{labels.saved}</span>
+        </button>
+      </div>
+      <p className="u410-live" role="status">{live}</p>
     </div>
   );
 }

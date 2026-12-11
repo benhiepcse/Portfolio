@@ -15,12 +15,7 @@ export type UtilityContext = {
 };
 
 function AppearancePanel({ theme, setTheme, t }: UtilityContext) {
-  return (
-    <div className="u460-row">
-      <span>{theme === 'dark' ? t.themeDark : t.themeLight}</span>
-      <ThemeToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} label={t.themeLabel} />
-    </div>
-  );
+  return <ThemeToggle dark={theme === 'dark'} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} label={t.themeLabel} />;
 }
 
 function LanguagePanel({ locale, setLocale, t }: UtilityContext) {
@@ -28,8 +23,8 @@ function LanguagePanel({ locale, setLocale, t }: UtilityContext) {
 }
 
 /**
- * Declare utility-menu entries here. To add a feature, append one item with an id, a bilingual label,
- * an icon and either `render` (panel content) or `onSelect` (an action). GooeyMenu needs no changes.
+ * Declare Settings rows here. To add a feature, append one item with an id, a bilingual label,
+ * an icon and either `render` (a control shown on the row) or `onSelect` (an action). GooeyMenu needs no changes.
  */
 export function buildUtilityItems(ctx: UtilityContext): UtilityItem[] {
   return [

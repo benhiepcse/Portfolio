@@ -1,12 +1,13 @@
 // Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { BarChart3, Binary, Brain, Code2, Cpu, Dices, FunctionSquare, GitBranch, Grid3x3, Layers, Network, Sigma, SquareTerminal } from 'lucide-react';
+import { Atom, BarChart3, Binary, Brain, CircuitBoard, Code2, Cpu, Dices, FlaskConical, FunctionSquare, GitBranch, Grid3x3, Layers, ListTree, MemoryStick, Network, Sigma, SquareTerminal, TestTubes, Users } from 'lucide-react';
 import type { Course, CourseIcon, CourseTrack, Locale } from '../data/portfolio';
 import { prefersReducedMotion } from './motion';
 
 const ICONS: Record<CourseIcon, typeof Sigma> = {
   sigma: Sigma, function: FunctionSquare, grid: Grid3x3, dice: Dices, network: Network, chart: BarChart3,
-  terminal: SquareTerminal, code: Code2, tree: Binary, cpu: Cpu, layers: Layers, git: GitBranch, brain: Brain,
+  terminal: SquareTerminal, code: Code2, tree: ListTree, cpu: Cpu, layers: Layers, git: GitBranch, brain: Brain,
+  atom: Atom, flask: FlaskConical, beaker: TestTubes, binary: Binary, chip: MemoryStick, circuit: CircuitBoard, users: Users,
 };
 
 type Text = { tabs: string; completed: string; upcoming: string; pending: string; scoreLabel: string };

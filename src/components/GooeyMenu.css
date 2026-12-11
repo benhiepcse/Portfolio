@@ -1,33 +1,54 @@
-/* Lucian UX/UI Prompt #460 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#460 */
-/* Gooey utility menu. --ux-* tokens come from .ux in LucianElements.css (portfolio theme variables). */
+/* Lucian UX/UI Prompts #460 (floating button) and #410 (settings sheet) · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+/* --ux-* tokens come from .ux in LucianElements.css (portfolio theme variables). */
 
+/* ---------- #460 floating button ---------- */
 .u460 { position: fixed; z-index: 70; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 62px; height: 62px; }
-.u460-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .u460-st { position: absolute; left: 31px; top: 31px; width: 0; height: 0; }
 .u460-sh { position: absolute; left: -140px; top: -140px; width: 280px; height: 280px; filter: drop-shadow(0 10px 14px var(--ux-shadow)); pointer-events: none; }
-.u460-goo { position: absolute; inset: 0; }
-.u460-bb { position: absolute; left: 140px; top: 140px; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--ux-accent); transform: translate(var(--u460-tx, 0px), var(--u460-ty, 0px)) scale(var(--u460-sc, .5)); transition: transform .5s cubic-bezier(.55, -.35, .4, 1); transition-delay: calc((var(--u460-n, 4) - 1 - var(--u460-i, 0)) * 35ms); }
-.u460-bb.is-fab { width: 62px; height: 62px; margin: -31px; transform: none; transition: none; }
-.u460.is-open .u460-bb:not(.is-fab) { --u460-sc: 1; transition: transform .7s cubic-bezier(.3, 1.45, .45, 1); transition-delay: calc(var(--u460-i, 0) * 45ms); }
-.u460.is-open .u460-bb.is-hov, .u460.is-open .u460-bb.is-act { --u460-sc: 1.12; transition: transform .45s cubic-bezier(.34, 1.6, .5, 1); }
-.u460-ic { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.u460-a { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--ux-accent-ink); opacity: 0; visibility: hidden; transform: translate(var(--u460-tx, 0px), var(--u460-ty, 0px)) scale(.5); transition: transform .5s cubic-bezier(.55, -.35, .4, 1), opacity .14s var(--ux-ease), visibility 0s linear .5s; transition-delay: calc((var(--u460-n, 4) - 1 - var(--u460-i, 0)) * 35ms), 0s, 0s; }
-.u460.is-open .u460-a { opacity: 1; visibility: visible; transform: translate(var(--u460-tx, 0px), var(--u460-ty, 0px)); transition: transform .7s cubic-bezier(.3, 1.45, .45, 1), opacity .25s var(--ux-ease), visibility 0s; transition-delay: calc(var(--u460-i, 0) * 45ms), calc(var(--u460-i, 0) * 45ms + .16s), 0s; }
-.u460-a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.u460 .u460-a:focus-visible, .u460 .u460-fab:focus-visible { outline: 2px solid var(--ux-ink); outline-offset: 4px; }
+.u460-bb { position: absolute; left: 140px; top: 140px; border-radius: 50%; background: var(--ux-accent); }
+.u460-bb.is-fab { width: 62px; height: 62px; margin: -31px; }
 .u460-fab { position: absolute; left: -31px; top: -31px; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--ux-accent-ink); }
 .u460-fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; transition: transform .55s cubic-bezier(.34, 1.6, .5, 1); }
 .u460.is-open .u460-fab svg { transform: rotate(135deg); }
+.u460 .u460-fab:focus-visible { outline: 2px solid var(--ux-ink); outline-offset: 4px; }
 
-/* Panel for items with content (Appearance, Language). Opens above the menu, inside the viewport. */
-.u460-panel { position: absolute; right: 0; bottom: 200px; width: 240px; padding: 14px 16px 16px; border-radius: 18px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line-2), 0 22px 44px -18px var(--ux-shadow-strong), 0 4px 12px -6px var(--ux-shadow); transform-origin: calc(100% - 40px) 100%; animation: u460-panel .45s cubic-bezier(.3, 1.45, .45, 1) both; }
-@keyframes u460-panel { from { opacity: 0; transform: translateY(8px) scale(.92); } }
-.u460-panel-title { margin: 0 0 12px; font: 500 11px/1.4 var(--font-mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--ux-ink-3); }
-.u460-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
-.u460-row span { font-size: 14px; font-weight: 600; color: var(--ux-ink); }
-.u460-panel .u448-p { right: 0; }
+/* ---------- #410 settings sheet ---------- */
+.u410-s { position: absolute; right: 0; bottom: 78px; width: min(320px, calc(100vw - 32px)); padding: 14px; border-radius: 22px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line-2), 0 22px 46px -26px var(--ux-shadow-strong), 0 2px 6px -2px var(--ux-shadow);
+  transform-origin: calc(100% - 31px) calc(100% + 47px); transform: scale(.3) translateY(12px); opacity: 0; visibility: hidden;
+  transition: transform .25s var(--ux-ease), opacity .18s, visibility 0s .25s; }
+.u460.is-open .u410-s { transform: none; opacity: 1; visibility: visible; transition: transform .55s var(--ux-spring), opacity .15s, visibility 0s; }
+.u410-hd { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 4px 6px; }
+.u410-hd b { font-size: 15px; font-weight: 650; letter-spacing: -.02em; }
+.u410-ck { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: linear-gradient(140deg, var(--ux-accent), color-mix(in srgb, var(--ux-accent) 55%, #8b6cff)); color: var(--ux-accent-ink); box-shadow: 0 8px 16px -10px var(--ux-shadow-strong); }
+.u410-ck svg { width: 22px; height: 22px; stroke-width: 2; }
+.u410-ck.is-hop { animation: u410-hop .6s var(--ux-spring); }
+.u410-ck.is-tap { animation: u410-tap .45s var(--ux-spring); }
+@keyframes u410-hop { 30% { transform: translateY(-9px) rotate(-12deg) scale(1.06); } 60% { transform: translateY(1px) scale(1.04, .94); } }
+@keyframes u410-tap { 40% { transform: scale(1.08) rotate(6deg); } }
+
+.u410-r { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 6px 6px 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--ux-ink); font-size: 14px; font-weight: 500; text-align: left; transition: background .2s; }
+.u410-r + .u410-r { box-shadow: 0 -1px 0 var(--ux-line); }
+.u410-r.is-action:hover { background: var(--ux-surface-2); }
+.u410-lb { display: flex; align-items: center; gap: 10px; }
+.u410-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--ux-surface-2); box-shadow: inset 0 0 0 1px var(--ux-line); color: var(--ux-ink-2); }
+.u410-ic svg { width: 16px; height: 16px; }
+.u410-ctl { display: flex; align-items: center; }
+
+.u410-go { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 42px; margin-top: 10px; border: 0; border-radius: 13px; background: var(--ux-ink); color: var(--ux-surface); font-size: 14px; font-weight: 600; overflow: clip; transition: background .35s, color .35s, transform .4s var(--ux-spring); }
+.u410-go:hover { transform: translateY(-1px); }
+.u410-go:active { transform: scale(.97, .93); transition-duration: .35s, .35s, .1s; }
+.u410 .u410-go:focus-visible, .u410-s .u410-go:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+.u410-go > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; transition: opacity .2s, transform .4s var(--ux-spring), filter .2s; }
+.u410-go > span:last-child { opacity: 0; transform: translateY(9px); filter: blur(2px); }
+.u410-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.u410-go.is-ok { background: var(--ux-mint); color: #0b0c12; }
+.u410-go.is-ok > span:first-child { opacity: 0; transform: translateY(-9px); filter: blur(2px); }
+.u410-go.is-ok > span:last-child { opacity: 1; transform: none; filter: none; }
+.u410-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Language list opens upward inside the sheet so it stays in the viewport. */
+.u410-s .u448-p { top: auto; bottom: 54px; right: 0; transform-origin: calc(100% - 60px) calc(100% + 32px); }
 
 @media (max-width: 599px) {
   .u460 { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
-  .u460-panel { bottom: 196px; }
 }

@@ -102,7 +102,7 @@ export function App() {
         closeLabel={t.menuClose}
       />
       <Toast message={toast} dismiss={dismissToast} label={t.dismiss} />
-      <GooeyMenu items={utilityItems} locale={locale} labels={{ menu: t.utilityMenu, open: t.utilityOpen, close: t.utilityClose }} />
+      <GooeyMenu items={utilityItems} locale={locale} changeKey={theme + locale} labels={{ menu: t.utilityMenu, open: t.utilityOpen, close: t.utilityClose, done: t.settingsDone, saved: t.settingsSaved }} />
 
       <main id="main-content">
         {/* Home */}
