@@ -182,3 +182,6 @@ html[data-theme="light"] .ux { --ux-shadow: rgba(40, 30, 80, .14); --ux-shadow-s
   .u039-row { align-items: flex-start; flex-wrap: wrap; }
   .u039-row em { margin-left: 58px; width: 100%; }
 }
+
+/* Copy tile (email) is a button, styled like the link tiles. */
+button.u402-b { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }

@@ -13,7 +13,7 @@
       try {
         var t = localStorage.getItem('portfolio-theme');
         document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-        if (localStorage.getItem('portfolio-locale') === 'vi') document.documentElement.lang = 'vi';
+        if (localStorage.getItem('portfolio-locale') === 'vi') { document.documentElement.lang = 'vi'; document.documentElement.classList.add('pre-vi'); }
       } catch (e) {}
     </script>
   </head>

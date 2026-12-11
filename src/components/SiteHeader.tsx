@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, X } from 'lucide-react';
-import { prefersReducedMotion } from './motion';
+import { lockScroll, scrollToElement } from '../motion/scroll';
 
 /** `href` overrides the default '#id' link, e.g. '#/certificates' for a separate page. */
 export type NavItem = { id: string; label: string; href?: string };
@@ -19,14 +19,18 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel, page = 
   useEffect(() => {
     if (page !== 'home') { setActive(page); return; }
     const ids = ['top', ...items.filter(item => !item.href).map(item => item.id)];
-    const update = () => {
+    // At most one measurement per frame, however many scroll events arrive (Lenis fires one per frame).
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
       const line = window.innerHeight * 0.35;
       const current = ids.filter(id => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line).pop();
       setActive(current ?? 'top');
     };
+    const update = () => { if (!frame) frame = requestAnimationFrame(measure); };
     window.addEventListener('scroll', update, { passive: true });
-    update();
-    return () => window.removeEventListener('scroll', update);
+    measure();
+    return () => { window.removeEventListener('scroll', update); cancelAnimationFrame(frame); };
   }, [items, page]);
 
   // Full-screen menu: focus first link, trap Tab, close on Escape, lock page scroll, return focus.
@@ -48,10 +52,12 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel, page = 
     document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    lockScroll(true);
     const restore = trigger.current;
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
+      lockScroll(false);
       restore?.focus({ preventScroll: true });
     };
   }, [open]);
@@ -73,7 +79,7 @@ export function SiteHeader({ brand, items, label, openLabel, closeLabel, page = 
       const target = document.getElementById(id);
       if (!target) { window.location.hash = id; return; }
       history.pushState(null, '', '#' + id);
-      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      scrollToElement(target);
     }, 0);
   };
 

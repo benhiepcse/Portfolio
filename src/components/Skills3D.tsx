@@ -18,18 +18,30 @@ function SkillCard({ group, locale, index }: { group: SkillGroup; locale: Locale
   const reduced = useReducedMotion();
   const Icon = ICONS[group.icon];
 
+  // Pointer tilt: read the rect once per frame and write CSS variables in the same frame (no layout thrash).
+  const frame = useRef(0);
+  const point = useRef({ x: 0, y: 0 });
   const move = (event: PointerEvent<HTMLElement>) => {
     if (reduced || event.pointerType === 'touch' || !card.current) return;
-    const r = card.current.getBoundingClientRect();
-    const x = (event.clientX - r.left) / r.width;
-    const y = (event.clientY - r.top) / r.height;
-    card.current.style.setProperty('--rx', `${((0.5 - y) * 16).toFixed(2)}deg`);
-    card.current.style.setProperty('--ry', `${((x - 0.5) * 18).toFixed(2)}deg`);
-    card.current.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-    card.current.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-    card.current.classList.add('is-live');
+    point.current = { x: event.clientX, y: event.clientY };
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const node = card.current;
+      if (!node) return;
+      const r = node.getBoundingClientRect();
+      const x = (point.current.x - r.left) / r.width;
+      const y = (point.current.y - r.top) / r.height;
+      node.style.setProperty('--rx', `${((0.5 - y) * 16).toFixed(2)}deg`);
+      node.style.setProperty('--ry', `${((x - 0.5) * 18).toFixed(2)}deg`);
+      node.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+      node.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+      node.classList.add('is-live');
+    });
   };
   const leave = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
     const node = card.current;
     if (!node) return;
     ['--rx', '--ry', '--gx', '--gy'].forEach(name => node.style.removeProperty(name));

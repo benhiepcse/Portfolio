@@ -3,15 +3,17 @@
 .u226.site-bg { --grid: rgba(255, 255, 255, .07); --spot: rgba(129, 140, 248, .55); --floor: rgba(129, 140, 248, .22);
   position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--canvas); --mx: -200px; --my: -200px; }
 html[data-theme="light"] .u226.site-bg { --grid: rgba(0, 0, 0, .06); --spot: rgba(79, 70, 229, .45); --floor: rgba(79, 70, 229, .16); }
-.u226-gd, .u226-gl { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 34px 34px; background-position: -1px -1px; }
+.u226-gd { position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 34px 34px; background-position: -1px -1px; }
 .u226-gd { -webkit-mask-image: radial-gradient(75% 70% at 50% 45%, #000, transparent); mask-image: radial-gradient(75% 70% at 50% 45%, #000, transparent); }
-.u226-gl { background-image: linear-gradient(var(--spot) 1px, transparent 1px), linear-gradient(90deg, var(--spot) 1px, transparent 1px); -webkit-mask-image: radial-gradient(90px 90px at var(--mx) var(--my), #000, transparent); mask-image: radial-gradient(90px 90px at var(--mx) var(--my), #000, transparent); transition: opacity .4s; }
 .u226-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .u226-glow { position: absolute; left: 50%; top: 44%; width: min(70vw, 900px); height: min(45vh, 420px); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(99, 102, 241, .22), transparent); filter: blur(10px); pointer-events: none; }
 html[data-theme="light"] .u226-glow { background: radial-gradient(closest-side, rgba(99, 102, 241, .12), transparent); }
 
 /* 3D floor: a perspective grid plane that drifts toward the viewer. */
 .u226-floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 55vh; perspective: 520px; perspective-origin: 50% 0%; -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%); mask-image: linear-gradient(to top, #000 0%, transparent 85%); }
-.u226-floor i { position: absolute; inset: -100% 0 0; transform-origin: 50% 100%; transform: rotateX(72deg); background-image: linear-gradient(var(--floor) 1px, transparent 1px), linear-gradient(90deg, var(--floor) 1px, transparent 1px); background-size: 68px 68px; animation: u226-drift 4s linear infinite; }
-@keyframes u226-drift { to { background-position: 0 68px; } }
-@media (prefers-reduced-motion: reduce) { .u226-floor i { animation: none; } }
+.u226-floor i { position: absolute; inset: -100% 0 0; transform-origin: 50% 100%; transform: rotateX(72deg); overflow: hidden; }
+/* The grid plane is one cell taller than its box and slides by exactly one cell: a seamless loop that
+   only changes `transform`, so it runs on the compositor instead of repainting every frame. */
+.u226-floor i::before { content: ""; position: absolute; left: 0; right: 0; top: -68px; bottom: 0; background-image: linear-gradient(var(--floor) 1px, transparent 1px), linear-gradient(90deg, var(--floor) 1px, transparent 1px); background-size: 68px 68px; will-change: transform; animation: u226-drift 4s linear infinite; }
+@keyframes u226-drift { to { transform: translate3d(0, 68px, 0); } }
+@media (prefers-reduced-motion: reduce) { .u226-floor i::before { animation: none; } }

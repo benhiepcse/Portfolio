@@ -71,3 +71,7 @@ Use current attachments or equivalent original filenames without the upload suff
 - Run `npm.cmd ci` if dependencies are missing, `npm.cmd run typecheck`, `npm.cmd test` and `npm.cmd run build -- --base=/Portfolio/`. Use `npm` in Bash/Linux.
 - Check 390, 768 and 1440 px, both languages and both themes. Verify portrait crop and placement when the asset exists, Home hierarchy, education wrapping, completed project order, anchor offsets, keyboard navigation, and theme/language persistence. Check the console and verify CV, portrait, monogram and project image URLs under the production GitHub Pages base path. Verify WebThreads and ElectricLogo fallbacks, coursework arrow navigation and score placeholders, theme and locale persistence, full-screen mobile navigation, and that external contact links preserve the original Portfolio tab. Use Playwright CLI for these checks and Impeccable plus Emil review-animations for the final polish where available.
 - Return before/after screenshots when available, changed files, checks and results, plus missing assets or unverified facts. Keep commits, pushes and publishing for explicit requests.
+
+## Content updates
+
+To add certificates or projects later, follow `docs/content-guide/certificates.md` and `docs/content-guide/projects.md`, and copy the `sample: true` templates in `src/data/portfolio.ts` (they are never rendered). See also `AGENTS.md`.

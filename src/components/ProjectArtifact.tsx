@@ -1,19 +1,22 @@
-import type { Locale, Project } from '../data/portfolio';
+import type { Locale, ProjectImage } from '../data/portfolio';
+import { ResponsivePicture } from './ResponsivePicture';
 
-const ARTIFACTS = {
-  schedule: { file: 'schedule.png', width: 1917, height: 897, caption: { en: 'IAP planner interface with schedule checks', vi: 'Giao diện IAP với các bước kiểm tra lịch phân công' } },
-  mobility: { file: 'student-service.png', width: 1868, height: 1010, caption: { en: 'Student Service screen from the project report (Figure 7.3)', vi: 'Màn hình Dịch vụ sinh viên trong báo cáo dự án (Hình 7.3)' } },
-  embedded: { file: 'embedded.jpg', width: 2293, height: 1290, caption: { en: 'Assembled STM32 traffic-light hardware (Figure 1.1)', vi: 'Phần cứng đèn giao thông STM32 đã lắp ráp (Hình 1.1)' } },
-} as const;
-
-export function ProjectArtifact({ type, locale }: { type: Project['visual']; locale: Locale }) {
-  const artifact = ARTIFACTS[type];
-  const src = import.meta.env.BASE_URL + 'projects/' + artifact.file;
-  const caption = artifact.caption[locale];
+export function ProjectArtifact({ image, locale }: { image: ProjectImage; locale: Locale }) {
+  const full = import.meta.env.BASE_URL + image.src;
+  const caption = image.caption[locale];
   return (
-    <figure className={'evidence crop-' + type}>
-      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={caption}>
-        <img loading="lazy" decoding="async" src={src} alt={caption} width={artifact.width} height={artifact.height} />
+    <figure className={'evidence' + (image.crop ? ' crop-' + image.crop : '')}>
+      <a href={full} target="_blank" rel="noopener noreferrer" aria-label={caption}>
+        <ResponsivePicture
+          src={image.src}
+          responsive={image.responsive}
+          sizes="(max-width: 1023px) calc(100vw - 48px), 560px"
+          loading="lazy"
+          decoding="async"
+          alt={caption}
+          width={image.width}
+          height={image.height}
+        />
       </a>
       <figcaption>{caption}</figcaption>
     </figure>

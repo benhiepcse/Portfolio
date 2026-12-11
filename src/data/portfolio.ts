@@ -16,11 +16,36 @@ export type Project = {
   contribution: LocalizedText;
   approach: LocalizedText;
   outcome: LocalizedText;
-  href: string;
-  visual: 'schedule' | 'mobility' | 'embedded';
+  /** Source repository (opens in a new tab). */
+  href?: string;
+  /** Live demo or video link, if any (opens in a new tab). */
+  demo?: string;
+  /** e.g. 'Mar 2026 – May 2026'. Optional. */
+  period?: string;
+  /** Screenshot or photo in public/projects/. */
+  image?: ProjectImage;
+  /** Template entries are kept in the data for reference but never rendered. */
+  sample?: boolean;
 };
 
-export type Portrait = { src: string; width: number; height: number; alt: LocalizedText };
+export type ProjectImage = {
+  /** Path under public/, e.g. 'projects/my-demo.png' */
+  src: string;
+  width: number;
+  height: number;
+  caption: LocalizedText;
+  /** Optional CSS crop class suffix (see .crop-* in index.css); default shows the whole image. */
+  crop?: 'schedule' | 'mobility' | 'embedded';
+  /**
+   * Optional responsive variants: files named `<base>-<width>.avif` and `<base>-<width>.webp` in public/.
+   * Generate them with the ffmpeg commands in docs/content-guide/projects.md.
+   */
+  responsive?: ResponsiveImage;
+};
+
+export type ResponsiveImage = { base: string; widths: readonly number[] };
+
+export type Portrait = { src: string; width: number; height: number; alt: LocalizedText; responsive?: ResponsiveImage };
 
 export const profile = {
   name: 'Lê Võ Nghĩa Hiệp',
@@ -34,7 +59,8 @@ export const profile = {
   cv: 'resume.pdf',
   /** Owner-supplied portrait (800×800 WebP). The hero crops it to 4:5 around face and shoulders. */
   portrait: {
-    src: 'portrait.webp', width: 800, height: 800,
+    src: 'portrait-800.webp', width: 800, height: 800,
+    responsive: { base: 'portrait', widths: [480, 800] },
     alt: {
       en: 'Lê Võ Nghĩa Hiệp in a white áo dài, looking to the left in front of a wall of green vines and violet flowers',
       vi: 'Lê Võ Nghĩa Hiệp mặc áo dài trắng, nhìn sang trái, phía sau là bức tường dây leo xanh và hoa tím',
@@ -44,7 +70,8 @@ export const profile = {
 
 export const projects: readonly Project[] = [
   {
-    id: 'iap', title: 'Invigilation Allocation Problem (IAP)', visual: 'schedule',
+    id: 'iap', title: 'Invigilation Allocation Problem (IAP)',
+    image: { src: 'projects/schedule-1600.webp', width: 1600, height: 748, crop: 'schedule', responsive: { base: 'projects/schedule', widths: [800, 1600] }, caption: { en: 'IAP planner interface with schedule checks', vi: 'Giao diện IAP với các bước kiểm tra lịch phân công' } },
     category: { en: 'Constraint optimization', vi: 'Tối ưu ràng buộc' },
     kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['Python', 'Z3', 'PuLP', 'SAT', 'ILP', 'Finite automata', 'Streamlit'],
@@ -55,7 +82,8 @@ export const projects: readonly Project[] = [
     href: 'https://github.com/thongvoisme/CO2011-261-CC-2353150',
   },
   {
-    id: 'mobility', title: 'Smart E-Mobility Hub', visual: 'mobility',
+    id: 'mobility', title: 'Smart E-Mobility Hub',
+    image: { src: 'projects/student-service-1600.webp', width: 1600, height: 866, crop: 'mobility', responsive: { base: 'projects/student-service', widths: [800, 1600] }, caption: { en: 'Student Service screen from the project report (Figure 7.3)', vi: 'Màn hình Dịch vụ sinh viên trong báo cáo dự án (Hình 7.3)' } },
     category: { en: 'Full-stack platform', vi: 'Nền tảng full-stack' },
     kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['React', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'Vite'],
@@ -66,7 +94,8 @@ export const projects: readonly Project[] = [
     href: 'https://github.com/waanney/Software_Engineer_HK261',
   },
   {
-    id: 'traffic', title: 'Embedded Traffic Light Control System', visual: 'embedded',
+    id: 'traffic', title: 'Embedded Traffic Light Control System',
+    image: { src: 'projects/embedded-1600.webp', width: 1600, height: 900, crop: 'embedded', responsive: { base: 'projects/embedded', widths: [800, 1600] }, caption: { en: 'Assembled STM32 traffic-light hardware (Figure 1.1)', vi: 'Phần cứng đèn giao thông STM32 đã lắp ráp (Hình 1.1)' } },
     category: { en: 'Embedded firmware', vi: 'Firmware nhúng' },
     kind: 'team', team: { en: 'Team project', vi: 'Dự án nhóm' },
     stack: ['C', 'STM32F103RB', 'STM32CubeIDE', 'STM32 HAL', 'GPIO', 'I2C', 'FSM'],
@@ -75,6 +104,24 @@ export const projects: readonly Project[] = [
     approach: { en: 'Finite state machines drive automatic, manual and timing-adjustment modes on an STM32 board.', vi: 'Các máy trạng thái hữu hạn điều khiển chế độ tự động, thủ công và chỉnh thời gian trên board STM32.' },
     outcome: { en: 'Firmware with environmental sensing and an LCD display alongside the three control modes.', vi: 'Firmware tích hợp cảm biến môi trường và màn hình LCD cùng ba chế độ điều khiển.' },
     href: 'https://github.com/benhiepcse/CO3009-Traffic-Light',
+  },
+  // ─── TEMPLATE · Personal project ─────────────────────────────────────────────────────────────
+  // Not rendered (sample: true). To add a real personal project, copy this block above it,
+  // remove `sample`, and fill every field with real information. See docs/content-guide/projects.md.
+  {
+    sample: true,
+    id: 'webcam-detection', title: 'Real-time Webcam Object Detection',
+    kind: 'personal', team: { en: 'Personal project', vi: 'Dự án cá nhân' },
+    period: 'Jan 2027 – Feb 2027',
+    category: { en: 'Computer vision', vi: 'Thị giác máy tính' },
+    stack: ['Python', 'PyTorch', 'YOLO', 'OpenCV', 'ONNX Runtime Web'],
+    problem: { en: 'Detect and label everyday objects from a laptop webcam in real time.', vi: 'Phát hiện và gắn nhãn đồ vật thường gặp từ webcam laptop theo thời gian thực.' },
+    contribution: { en: 'Built the whole pipeline alone: data preparation, fine-tuning, export and the browser demo.', vi: 'Tự xây dựng toàn bộ pipeline: chuẩn bị dữ liệu, fine-tune, xuất mô hình và demo trên trình duyệt.' },
+    approach: { en: 'Fine-tuned a small YOLO model, exported it to ONNX and ran it in the browser with ONNX Runtime Web.', vi: 'Fine-tune một mô hình YOLO nhỏ, xuất sang ONNX và chạy trên trình duyệt bằng ONNX Runtime Web.' },
+    outcome: { en: 'Only real, measured results go here (e.g. mAP@0.5 on the validation set, FPS on a named laptop).', vi: 'Chỉ ghi kết quả thật đã đo (ví dụ mAP@0.5 trên tập validation, FPS trên laptop cụ thể).' },
+    href: 'https://github.com/benhiepcse/<repository-name>',
+    demo: 'https://benhiepcse.github.io/<demo-path>/',
+    image: { src: 'projects/webcam-detection.png', width: 1600, height: 1000, caption: { en: 'Browser demo detecting objects from the webcam', vi: 'Demo trên trình duyệt phát hiện vật thể từ webcam' } },
   },
 ];
 
@@ -97,19 +144,57 @@ export const skillGroups: readonly SkillGroup[] = [
 export type Certificate = {
   id: string;
   title: LocalizedText;
+  /** Learning platform, e.g. 'Coursera', 'edX', 'Udacity'. */
+  platform: string;
+  /** Organisation(s) that issue the certificate, e.g. 'DeepLearning.AI & Stanford University'. */
   issuer: string;
-  /** e.g. '2026-03' */
+  instructor?: string;
+  type: 'specialization' | 'course' | 'professional' | 'other';
+  /** Completion month as 'YYYY-MM'. */
   date: string;
+  credentialId?: string;
+  /** Public verification link (opens in a new tab). */
   credentialUrl?: string;
-  /** Optional image in public/certificates/, e.g. 'certificates/deep-learning.png' */
+  /** Optional image in public/certificates/, e.g. 'certificates/ml-specialization.png' */
   image?: string;
+  /** Which skill card it supports: an id from skillGroups (ml, dl, cv, vlm, nlp, robot, lang, frameworks, tools). */
+  track: string;
+  skills: readonly string[];
+  /** For specializations / professional certificates: the courses inside it. */
+  courses?: readonly string[];
+  /** Template entries are kept in the data for reference but never rendered. */
+  sample?: boolean;
 };
 
 /**
- * Certificates section on the home page (#certificates). Add an entry here when a certificate is ready, for example:
- * { id: 'dl-spec', title: { en: 'Deep Learning Specialization', vi: 'Chuyên ngành Deep Learning' }, issuer: 'DeepLearning.AI', date: '2026-05', credentialUrl: 'https://…' }
+ * Certificates section on the home page (#certificates).
+ * To add one, copy the template below, remove `sample`, and fill in the real details.
+ * What to collect from Coursera: see docs/content-guide/certificates.md.
  */
-export const certificates: readonly Certificate[] = [];
+export const certificates: readonly Certificate[] = [
+  // ─── TEMPLATE · Coursera specialization ─────────────────────────────────────────────────────
+  // Not rendered (sample: true). Replace the date, credential ID and URL with the real ones.
+  {
+    sample: true,
+    id: 'ml-specialization',
+    title: { en: 'Machine Learning Specialization', vi: 'Chuyên ngành Machine Learning' },
+    platform: 'Coursera',
+    issuer: 'DeepLearning.AI & Stanford University',
+    instructor: 'Andrew Ng',
+    type: 'specialization',
+    date: 'YYYY-MM',
+    credentialId: 'XXXXXXXXXXXX',
+    credentialUrl: 'https://www.coursera.org/account/accomplishments/specialization/XXXXXXXXXXXX',
+    image: 'certificates/ml-specialization.png',
+    track: 'ml',
+    skills: ['Supervised learning', 'Linear & logistic regression', 'Neural networks', 'Decision trees', 'Clustering', 'Anomaly detection', 'Recommender systems', 'Reinforcement learning'],
+    courses: [
+      'Supervised Machine Learning: Regression and Classification',
+      'Advanced Learning Algorithms',
+      'Unsupervised Learning, Recommenders, Reinforcement Learning',
+    ],
+  },
+];
 
 export type CourseIcon = 'sigma' | 'function' | 'grid' | 'dice' | 'network' | 'chart' | 'terminal' | 'code' | 'tree' | 'cpu' | 'layers' | 'git' | 'brain'
   | 'atom' | 'flask' | 'beaker' | 'binary' | 'chip' | 'circuit' | 'users';
@@ -211,23 +296,23 @@ export const copy = {
     workKicker: 'Projects', workTitle: 'Projects', workLead: 'Personal projects and team-work projects, each with the problem, my part and the approach.',
     personalTitle: 'Personal projects', teamTitle: 'Team-work projects',
     personalEmpty: 'Personal projects are on the way. They will appear here as soon as they are published.',
-    problem: 'Problem', contribution: 'My contribution', approach: 'Approach', outcome: 'Result', source: 'Source on GitHub',
+    problem: 'Problem', contribution: 'My contribution', approach: 'Approach', outcome: 'Result', source: 'Source on GitHub', demo: 'Live demo',
     skillsKicker: 'Skills', skillsTitle: 'Skills', skillsLead: 'AI fields I work in, plus the languages, frameworks and tools I use.',
     aiFields: 'AI fields', toolsTitle: 'Languages, frameworks & tools',
     certKicker: 'Certificates', certTitle: 'Certificates', certLead: 'Courses and certifications I have completed, with links to verify them.',
     certEmpty: 'Certificates will be added here soon.', certEmptyNote: 'Each one will list the issuer, the date and a link to verify it.',
-    certView: 'Verify credential', certIssued: 'Issued',
+    certView: 'Verify credential', certCourses: 'Courses included', certType: { specialization: 'Specialization', course: 'Course', professional: 'Professional certificate', other: 'Certificate' }, certIssued: 'Issued',
     courseKicker: 'Coursework', courseTitle: 'Courses by AI Engineer track', courseLead: 'Technical courses at HCMUT, grouped by the skill they build, with the score (10-point scale) and letter grade from my transcript.',
     courseTabs: 'Course tracks', completed: 'Completed', upcoming: 'Upcoming', pending: 'Pending', scoreLabel: 'Score and grade',
     eduKicker: 'Education & honors', eduTitle: 'Education',
     university: 'Ho Chi Minh City University of Technology (HCMUT)', degree: 'Bachelor of Engineering in Computer Engineering',
     period: 'Aug 2024 – Oct 2028 (expected)', standing: 'Junior', gpa: 'GPA', courseworkLine: 'Relevant coursework: Linear Algebra, Probability and Statistics, Mathematical Modeling, Data Structures and Algorithms, Computer Architecture, Operating Systems, Software Engineering, Machine Learning (upcoming).',
     seeCoursework: 'See all coursework', honorsTitle: 'Honors', semester: 'Semester', languagesTitle: 'Languages',
-    languages: [['Vietnamese', 'Native'], ['English', 'IELTS 6.0']],
+    languages: [['Vietnamese', 'Native'], ['English', 'IELTS 6.5']],
     contactKicker: 'Contact', contactTitle: 'Let’s talk about an AI engineering internship',
     contactLead: 'I’m looking for an internship where I can contribute engineering fundamentals while growing in computer vision and vision-language work. Email is the fastest way to reach me.',
-    newTab: 'opens in a new tab', opening: 'Opening in a new tab…', opened: 'Opened in a new tab', openingMail: 'Opening your email app…', cvRequested: 'CV download requested', calling: 'Opening your phone app…',
-    emailMe: 'Email me', phone: 'Phone', location: 'Location', back: 'Back to top',
+    newTab: 'opens in a new tab', opening: 'Opening in a new tab…', opened: 'Opened in a new tab', openingMail: 'Opening your email app…', cvRequested: 'CV download requested', emailCopied: 'Email address copied', copyHint: 'click to copy', copyFailed: 'Could not copy. Email:', calling: 'Opening your phone app…',
+    emailMe: 'Copy email', phone: 'Phone', location: 'Location', back: 'Back to top',
     languageLabel: 'Language', languageChanged: 'Language: ', themeLabel: 'Dark mode', dismiss: 'Dismiss',
     utilityMenu: 'Settings', settingsDone: 'Done', settingsSaved: 'Settings saved', utilityOpen: 'Open settings menu', utilityClose: 'Close settings menu', themeDark: 'Dark', themeLight: 'Light',
   },
@@ -259,23 +344,23 @@ export const copy = {
     workKicker: 'Dự án', workTitle: 'Dự án', workLead: 'Dự án cá nhân và dự án nhóm, mỗi dự án nêu bài toán, phần việc của mình và cách tiếp cận.',
     personalTitle: 'Dự án cá nhân', teamTitle: 'Dự án nhóm',
     personalEmpty: 'Các dự án cá nhân đang được hoàn thiện và sẽ xuất hiện ở đây khi công bố.',
-    problem: 'Bài toán', contribution: 'Phần việc của mình', approach: 'Cách tiếp cận', outcome: 'Kết quả', source: 'Mã nguồn trên GitHub',
+    problem: 'Bài toán', contribution: 'Phần việc của mình', approach: 'Cách tiếp cận', outcome: 'Kết quả', source: 'Mã nguồn trên GitHub', demo: 'Xem demo',
     skillsKicker: 'Kỹ năng', skillsTitle: 'Kỹ năng', skillsLead: 'Các lĩnh vực AI mình theo đuổi, cùng ngôn ngữ, framework và công cụ mình sử dụng.',
     aiFields: 'Lĩnh vực AI', toolsTitle: 'Ngôn ngữ, framework & công cụ',
     certKicker: 'Chứng chỉ', certTitle: 'Chứng chỉ', certLead: 'Các khóa học và chứng chỉ mình đã hoàn thành, kèm link để xác minh.',
     certEmpty: 'Chứng chỉ sẽ sớm được cập nhật tại đây.', certEmptyNote: 'Mỗi chứng chỉ sẽ ghi đơn vị cấp, thời gian và link xác minh.',
-    certView: 'Xác minh chứng chỉ', certIssued: 'Cấp ngày',
+    certView: 'Xác minh chứng chỉ', certCourses: 'Gồm các khóa', certType: { specialization: 'Chuyên ngành', course: 'Khóa học', professional: 'Chứng chỉ chuyên nghiệp', other: 'Chứng chỉ' }, certIssued: 'Cấp ngày',
     courseKicker: 'Học phần', courseTitle: 'Học phần theo hướng kỹ sư AI', courseLead: 'Các học phần kỹ thuật tại HCMUT, nhóm theo kỹ năng mà chúng xây dựng, kèm điểm hệ 10 và điểm chữ theo bảng điểm.',
     courseTabs: 'Nhóm học phần', completed: 'Đã hoàn thành', upcoming: 'Sắp học', pending: 'Chưa cập nhật', scoreLabel: 'Điểm và xếp loại',
     eduKicker: 'Học vấn & thành tích', eduTitle: 'Học vấn',
     university: 'Trường Đại học Bách khoa – ĐHQG TP.HCM (HCMUT)', degree: 'Kỹ sư Kỹ thuật Máy tính',
     period: '08/2024 – 10/2028 (dự kiến)', standing: 'Sinh viên năm ba', gpa: 'GPA', courseworkLine: 'Học phần liên quan: Đại số tuyến tính, Xác suất và thống kê, Mô hình hóa toán học, Cấu trúc dữ liệu và giải thuật, Kiến trúc máy tính, Hệ điều hành, Công nghệ phần mềm, Học máy (sắp học).',
     seeCoursework: 'Xem tất cả học phần', honorsTitle: 'Thành tích', semester: 'Học kỳ', languagesTitle: 'Ngoại ngữ',
-    languages: [['Tiếng Việt', 'Bản ngữ'], ['Tiếng Anh', 'IELTS 6.0']],
+    languages: [['Tiếng Việt', 'Bản ngữ'], ['Tiếng Anh', 'IELTS 6.5']],
     contactKicker: 'Liên hệ', contactTitle: 'Cùng trao đổi về cơ hội thực tập kỹ sư AI',
     contactLead: 'Mình đang tìm một vị trí thực tập để đóng góp nền tảng kỹ thuật và phát triển thêm về thị giác máy tính và thị giác–ngôn ngữ. Email là cách nhanh nhất để liên hệ với mình.',
-    newTab: 'mở trong tab mới', opening: 'Đang mở trong tab mới…', opened: 'Đã mở trong tab mới', openingMail: 'Đang mở ứng dụng email…', cvRequested: 'Đã yêu cầu tải CV', calling: 'Đang mở ứng dụng gọi điện…',
-    emailMe: 'Gửi email', phone: 'Điện thoại', location: 'Địa điểm', back: 'Lên đầu trang',
+    newTab: 'mở trong tab mới', opening: 'Đang mở trong tab mới…', opened: 'Đã mở trong tab mới', openingMail: 'Đang mở ứng dụng email…', cvRequested: 'Đã yêu cầu tải CV', emailCopied: 'Đã sao chép địa chỉ email', copyHint: 'bấm để sao chép', copyFailed: 'Không sao chép được. Email:', calling: 'Đang mở ứng dụng gọi điện…',
+    emailMe: 'Sao chép email', phone: 'Điện thoại', location: 'Địa điểm', back: 'Lên đầu trang',
     languageLabel: 'Ngôn ngữ', languageChanged: 'Ngôn ngữ: ', themeLabel: 'Chế độ tối', dismiss: 'Đóng',
     utilityMenu: 'Cài đặt', settingsDone: 'Xong', settingsSaved: 'Đã lưu cài đặt', utilityOpen: 'Mở menu cài đặt', utilityClose: 'Đóng menu cài đặt', themeDark: 'Tối', themeLight: 'Sáng',
   },

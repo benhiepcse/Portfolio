@@ -1,7 +1,7 @@
 // React Bits · ElectricLogo (JS + CSS variant, ogl) · https://reactbits.dev — ported to TypeScript for this portfolio.
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture } from 'ogl';
-import { canObserve, supportsWebGL2 } from './motion';
+import { canObserve, onIdle, supportsWebGL2 } from './motion';
 import './ElectricLogo.css';
 
 const BOLT = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
@@ -137,7 +137,7 @@ const sampleField = (shape: Shape, x: number, y: number) => {
   return top + (bottom - top) * ty + Math.hypot(x - cx, y - cy);
 };
 
-const traceShape = (image: HTMLImageElement): Shape | null => {
+const traceShape = (image: HTMLImageElement, RASTER: number): Shape | null => {
   const iw = image.naturalWidth || image.width;
   const ih = image.naturalHeight || image.height;
   if (!iw || !ih) return null;
@@ -566,23 +566,28 @@ export type ElectricLogoProps = {
   thickness?: number; strands?: number; bend?: number; crackle?: number; arcs?: number; flicker?: number;
   fill?: number; speed?: number; interactive?: boolean; cursorIntensity?: number; cursorRadius?: number;
   theme?: 'dark' | 'light'; onRender?: (canvas: HTMLCanvasElement) => void; className?: string; style?: CSSProperties;
+  /** Resolution used to trace the logo silhouette (CPU cost grows with its square). Lower it for small marks. */
+  raster?: number;
+  /** Stop the render loop (the last frame stays on screen). */
+  paused?: boolean;
 };
 
-type LogoSettings = Required<Omit<ElectricLogoProps, 'src' | 'onRender' | 'className' | 'style'>> & Pick<ElectricLogoProps, 'onRender'>;
+type LogoSettings = Required<Omit<ElectricLogoProps, 'src' | 'onRender' | 'className' | 'style' | 'raster'>> & Pick<ElectricLogoProps, 'onRender'>;
 
 const ElectricLogo = ({
   src = BOLT, color = '#ecc7ff', glowColor = '#ad6dff', scale = 0.7, intensity = 1, glow = 1, thickness = 1.5,
   strands = 4, bend = 0.6, crackle = 1.5, arcs = 1, flicker = 0.6, fill = 0, speed = 2.5, interactive = true,
-  cursorIntensity = 0.75, cursorRadius = 100, theme = 'dark', onRender, className = '', style,
+  cursorIntensity = 0.75, cursorRadius = 100, theme = 'dark', onRender, className = '', style, raster = RASTER, paused = false,
 }: ElectricLogoProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<LogoSettings | null>(null);
   const shapeRef = useRef<Shape | null>(null);
+  const startRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     settingsRef.current = {
       color, glowColor, scale, intensity, glow, thickness, strands, bend, crackle, arcs, flicker, fill, speed,
-      interactive, cursorIntensity, cursorRadius, theme, onRender,
+      interactive, cursorIntensity, cursorRadius, theme, onRender, paused,
     };
   });
 
@@ -591,22 +596,33 @@ const ElectricLogo = ({
     const image = new Image();
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
+    let cancelIdle = () => {};
     image.onload = () => {
       if (!alive) return;
-      let traced: Shape | null = null;
-      try {
-        traced = traceShape(image);
-      } catch {
-        traced = null;
-      }
-      if (traced) shapeRef.current = traced;
+      // Tracing is CPU work on the main thread: run it when the browser is idle.
+      const run = () => {
+        if (!alive) return;
+        let traced: Shape | null = null;
+        try {
+          traced = traceShape(image, raster);
+        } catch {
+          traced = null;
+        }
+        if (traced) shapeRef.current = traced;
+        startRef.current?.();
+      };
+      cancelIdle = onIdle(run, 2000);
     };
     image.src = src || BOLT;
     return () => {
       alive = false;
       image.onload = null;
+      cancelIdle();
     };
-  }, [src]);
+  }, [src, raster]);
+
+  // Resume the loop when un-paused.
+  useEffect(() => { if (!paused) startRef.current?.(); }, [paused]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -872,7 +888,8 @@ const ElectricLogo = ({
         s.onRender?.(canvas);
       }
 
-      if (visible) raf = requestAnimationFrame(frame);
+      // Keep looping only while visible, un-paused and until the shape has loaded.
+      if (visible && !(s?.paused && to)) raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
@@ -914,10 +931,12 @@ const ElectricLogo = ({
     });
     intersectionObserver.observe(container);
 
+    startRef.current = start;
     resize();
     start();
 
     return () => {
+      startRef.current = null;
       visible = false;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();

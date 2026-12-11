@@ -362,6 +362,7 @@ export default function WebThreads({
       });
     } catch { gl = null; }
     if (!gl) { canvas.remove(); return fail(); }
+    const glContext = gl;
 
     const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
     const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
@@ -373,11 +374,39 @@ export default function WebThreads({
     gl.linkProgram(program);
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program);
+
+    // With KHR_parallel_shader_compile the driver links in the background; poll its status once per
+    // frame instead of blocking the main thread on LINK_STATUS (which waits for the whole compile).
+    const parallel = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+    let disposed = false;
+    let pollRaf = 0;
+    let teardown: (() => void) | null = null;
+    const abandon = () => {
+      gl!.deleteProgram(program);
+      gl!.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
-      return fail();
-    }
+    };
+    const finish = () => {
+      if (disposed) return;
+      if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) { abandon(); fail(); return; }
+      teardown = setup();
+    };
+    const poll = () => {
+      pollRaf = 0;
+      if (disposed) return;
+      if (gl!.getProgramParameter(program, parallel!.COMPLETION_STATUS_KHR)) finish();
+      else pollRaf = requestAnimationFrame(poll);
+    };
+    if (parallel) pollRaf = requestAnimationFrame(poll); else finish();
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(pollRaf);
+      if (teardown) teardown(); else abandon();
+    };
+
+    function setup() {
+    const gl = glContext!;
+    const container = containerRef.current!;
     const names = ['uResolution', 'uPhase', 'uClock', 'uCount', 'uFrequency', 'uSpread', 'uTaper', 'uPosition', 'uPinch',
       'uNodes', 'uAngle', 'uGlow', 'uFalloff', 'uThickness', 'uBrightness', 'uOpacity', 'uMirror', 'uShimmer', 'uDepth',
       'uPulses', 'uFade', 'uGrain', 'uColors', 'uColorCount', 'uCore', 'uBackground', 'uOpaque', 'uLight', 'uIntro',
@@ -499,8 +528,9 @@ export default function WebThreads({
     };
 
     const tick = (now: number) => {
+      // Stop the loop entirely while off screen or in a background tab; `wake` restarts it.
+      if (!state.visible || document.hidden) { state.raf = 0; state.last = 0; return; }
       state.raf = requestAnimationFrame(tick);
-      if (!state.visible || document.hidden) { state.last = now; return; }
       const s = settingsRef.current;
       const dt = state.last ? Math.min((now - state.last) / 1000, 0.1) : 1 / 60;
       state.last = now;
@@ -549,9 +579,11 @@ export default function WebThreads({
       if (state.surges.length > MAX_SURGES) state.surges.shift();
     };
 
-    const visibility = new IntersectionObserver(entries => { state.visible = entries.some(entry => entry.isIntersecting); });
+    const wake = () => { if (!state.raf && state.visible && !document.hidden) state.raf = requestAnimationFrame(tick); };
+    const visibility = new IntersectionObserver(entries => { state.visible = entries.some(entry => entry.isIntersecting); wake(); });
+    document.addEventListener('visibilitychange', wake);
     visibility.observe(container);
-    const sizes = new ResizeObserver(() => { state.quiet = 0; });
+    const sizes = new ResizeObserver(() => { state.quiet = 0; wake(); });
     sizes.observe(container);
     resize();
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -561,6 +593,7 @@ export default function WebThreads({
 
     return () => {
       cancelAnimationFrame(state.raf);
+      document.removeEventListener('visibilitychange', wake);
       visibility.disconnect();
       sizes.disconnect();
       window.removeEventListener('pointermove', onMove);
@@ -572,6 +605,7 @@ export default function WebThreads({
       gl!.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
     };
+    }
   }, []);
 
   return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style} aria-hidden="true" />;

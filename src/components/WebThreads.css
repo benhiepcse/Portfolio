@@ -12,3 +12,7 @@
   width: 100%;
   height: 100%;
 }
+
+/* Fade the lazily mounted canvas in instead of popping. */
+.web-threads-canvas { animation: web-threads-in .9s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes web-threads-in { from { opacity: 0; } }

@@ -1,6 +1,6 @@
 // Lucian UX/UI Prompts #447, #448, #402, #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { ArrowUpRight, Check, Download, FileText, Github, Linkedin, Mail, Phone, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Download, FileText, Github, Linkedin, Mail, Phone, X } from 'lucide-react';
 import type { Locale } from '../data/portfolio';
 import toggleArt from './toggle-art.json';
 import './LucianElements.css';
@@ -168,8 +168,9 @@ export type ContactLink = {
   key: string;
   title: string;
   detail: string;
+  /** For 'copy' tiles: the value to put on the clipboard (no link is opened). */
   href: string;
-  kind: 'external' | 'mail' | 'tel' | 'download';
+  kind: 'external' | 'mail' | 'tel' | 'download' | 'copy';
   icon: 'github' | 'linkedin' | 'mail' | 'phone' | 'cv';
 };
 
@@ -177,13 +178,38 @@ const ICONS = { github: Github, linkedin: Linkedin, mail: Mail, phone: Phone, cv
 
 export function ContactLinks({ links, text, notify }: {
   links: ContactLink[];
-  text: { newTab: string; opening: string; opened: string; openingMail: string; calling: string; cvRequested: string };
+  text: { newTab: string; opening: string; opened: string; openingMail: string; calling: string; cvRequested: string; copyHint: string; copied: string; copyFailed: string };
   notify: (message: string) => void;
 }) {
   const [state, setState] = useState<{ key: string; phase: 'busy' | 'ok' } | null>(null);
   const [live, setLive] = useState('');
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  async function copy(link: ContactLink) {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    let done = false;
+    try {
+      await navigator.clipboard.writeText(link.href);
+      done = true;
+    } catch {
+      // Fallback for browsers or contexts without the async clipboard API.
+      const area = document.createElement('textarea');
+      area.value = link.href;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { done = document.execCommand('copy'); } catch { done = false; }
+      area.remove();
+    }
+    notify(done ? text.copied : `${text.copyFailed} ${link.href}`);
+    if (!done) return;
+    setState({ key: link.key, phase: 'ok' });
+    timers.current.push(window.setTimeout(() => setState(null), 1600));
+  }
 
   function feedback(link: ContactLink) {
     timers.current.forEach(clearTimeout);
@@ -210,6 +236,26 @@ export function ContactLinks({ links, text, notify }: {
           const busyText = external ? text.opening : link.kind === 'mail' ? text.openingMail : text.calling;
           return (
             <li key={link.key}>
+              {link.kind === 'copy' ? (
+                <button
+                  type="button"
+                  className={'u402-b' + (phase === 'ok' ? ' is-ok' : '')}
+                  data-brand={link.key}
+                  style={vars({ '--i': index })}
+                  aria-label={`${link.title}: ${link.detail} (${text.copyHint})`}
+                  onClick={() => { void copy(link); }}
+                >
+                  <span className="u402-ic" aria-hidden="true"><Icon /></span>
+                  <span className="u402-lb" aria-hidden="true">
+                    <span className="u402-tx"><b>{link.title}</b><small>{link.detail}</small></span>
+                    <span className="u402-ss">
+                      <i><svg viewBox="0 0 18 18"><path d="M4 9.4l3.2 3.1L14 5.6" /></svg></i>
+                      <em><span>{text.copied}</span><span>{text.copied}</span></em>
+                    </span>
+                  </span>
+                  <span className="u402-go" aria-hidden="true"><Copy /></span>
+                </button>
+              ) : (
               <a
                 className={'u402-b' + (phase === 'busy' ? ' is-busy' : '') + (phase === 'ok' ? ' is-ok' : '')}
                 data-brand={link.key}
@@ -230,6 +276,7 @@ export function ContactLinks({ links, text, notify }: {
                 </span>
                 <span className="u402-go" aria-hidden="true">{link.kind === 'download' ? <Download /> : <ArrowUpRight />}</span>
               </a>
+              )}
             </li>
           );
         })}

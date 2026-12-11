@@ -62,7 +62,7 @@ describe('AI Engineer portfolio', () => {
     const education = document.getElementById('education')!;
     expect(within(education).getByText('3.4 / 4.0')).toBeInTheDocument();
     expect(within(education).getAllByText(/academic encouragement scholarship \(type 3\)/i)).toHaveLength(2);
-    expect(within(education).getByText('IELTS 6.0')).toBeInTheDocument();
+    expect(within(education).getByText('IELTS 6.5')).toBeInTheDocument();
     expect(within(education).queryByText('Scholarships')).not.toBeInTheDocument();
   });
 
@@ -176,7 +176,7 @@ describe('Portfolio interaction controls', () => {
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Upcoming');
   });
 
-  it('opens external contact links in a new tab and keeps mail and phone native', () => {
+  it('opens external contact links in a new tab and keeps phone native', () => {
     render(<App />);
     const contact = document.getElementById('contact')!;
     expect(Array.from(contact.querySelectorAll('.u402-b')).map(link => link.getAttribute('data-brand'))).toEqual(['email', 'linkedin', 'github', 'cv', 'phone']);
@@ -185,12 +185,36 @@ describe('Portfolio interaction controls', () => {
     expect(linkedin).toHaveAttribute('target', '_blank');
     expect(linkedin).toHaveAttribute('rel', 'noopener noreferrer');
     expect(within(contact).getByRole('link', { name: /github/i })).toHaveAttribute('target', '_blank');
-    const email = within(contact).getByRole('link', { name: /email me/i });
-    expect(email).toHaveAttribute('href', 'mailto:work.levonghiahiep@gmail.com');
-    expect(email).not.toHaveAttribute('target');
+    expect(within(contact).queryByRole('link', { name: /email/i })).not.toBeInTheDocument();
     const phone = within(contact).getByRole('link', { name: /phone/i });
     expect(phone).toHaveAttribute('href', 'tel:+84906334777');
     expect(phone).not.toHaveAttribute('target');
     expect(within(contact).getByRole('link', { name: /download cv/i })).toHaveAttribute('href', expect.stringContaining('resume.pdf'));
+  });
+
+  it('copies the email address instead of opening a mail app and confirms with a toast', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const contact = document.getElementById('contact')!;
+    const button = within(contact).getByRole('button', { name: /copy email: work\.levonghiahiep@gmail\.com/i });
+    await user.click(button);
+    expect(await navigator.clipboard.readText()).toBe('work.levonghiahiep@gmail.com');
+    const toast = document.querySelector<HTMLElement>('.u435')!;
+    expect(await within(toast).findByText('Email address copied')).toBeInTheDocument();
+  });
+
+  it('keeps template entries out of the page and renders real certificates and image-less projects', async () => {
+    render(<App />);
+    expect(screen.queryByText('Machine Learning Specialization')).not.toBeInTheDocument();
+    expect(screen.queryByText('Real-time Webcam Object Detection')).not.toBeInTheDocument();
+    const { certificates, copy } = await import('../data/portfolio');
+    const { CertificatesSection } = await import('../components/CertificatesSection');
+    const real = { ...certificates[0], sample: false, date: '2027-03' };
+    const { container } = render(<CertificatesSection items={[real]} locale="en" t={copy.en} />);
+    const card = within(container);
+    expect(card.getByRole('heading', { level: 3, name: 'Machine Learning Specialization' })).toBeInTheDocument();
+    expect(card.getByText('Coursera · Specialization')).toBeInTheDocument();
+    expect(card.getByText('Advanced Learning Algorithms')).toBeInTheDocument();
+    expect(card.getByRole('link', { name: /verify credential/i })).toHaveAttribute('target', '_blank');
   });
 });

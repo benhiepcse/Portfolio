@@ -8,7 +8,8 @@ import { SiteHeader } from './components/SiteHeader';
 import { Coursework } from './components/Coursework';
 import { ProjectArtifact } from './components/ProjectArtifact';
 import { Portrait } from './components/Portrait';
-import WebThreads from './components/WebThreads';
+import { HeroBackdrop } from './components/HeroBackdrop';
+import { onIdle } from './components/motion';
 import { GridBeamBackground } from './components/GridBeamBackground';
 import { Skills3D } from './components/Skills3D';
 import { CertificatesSection } from './components/CertificatesSection';
@@ -37,10 +38,21 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(readLocale);
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [toast, setToast] = useState('');
-  const [threadsFailed, setThreadsFailed] = useState(false);
   const t = copy[locale];
   const dismissToast = useCallback(() => setToast(''), []);
   const cvHref = import.meta.env.BASE_URL + profile.cv;
+
+  // Motion system (GSAP ScrollTrigger + Lenis) is loaded after the first idle moment so it never delays
+  // the first paint; it is skipped where matchMedia is unavailable (tests, very old browsers).
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    let dispose: (() => void) | undefined;
+    let alive = true;
+    const cancel = onIdle(() => {
+      import('./motion/motionSystem').then(({ initMotion }) => { if (alive) dispose = initMotion(); });
+    }, 2500);
+    return () => { alive = false; cancel(); dispose?.(); };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -56,16 +68,18 @@ export function App() {
   const navItems = useMemo(() => (['about', 'projects', 'focus', 'coursework', 'education', 'certificates', 'contact'] as const)
     .map(id => ({ id, label: t.nav[id] })), [t]);
 
-  const personalProjects = projects.filter(project => project.kind === 'personal');
-  const teamProjects = projects.filter(project => project.kind === 'team');
+  // Template entries (sample: true) are documentation only and never rendered.
+  const shownProjects = projects.filter(project => !project.sample);
+  const personalProjects = shownProjects.filter(project => project.kind === 'personal');
+  const teamProjects = shownProjects.filter(project => project.kind === 'team');
   const projectCard = (project: Project, index: number) => (
     <article className="project panel" key={project.id} id={'project-' + project.id} aria-labelledby={'project-' + project.id + '-title'}>
       <div className="project-head">
         <span className="mono project-index">{String(index + 1).padStart(2, '0')}</span>
-        <p className="label">{project.category[locale]} · {project.team[locale]}</p>
+        <p className="label">{project.category[locale]} · {project.team[locale]}{project.period ? ` · ${project.period}` : ''}</p>
         <h4 id={'project-' + project.id + '-title'}>{project.title}</h4>
       </div>
-      <ProjectArtifact type={project.visual} locale={locale} />
+      {project.image && <ProjectArtifact image={project.image} locale={locale} />}
       <div className="project-body">
         <dl className="data-rows">
           <div><dt>{t.problem}</dt><dd>{project.problem[locale]}</dd></div>
@@ -74,13 +88,16 @@ export function App() {
           <div><dt>{t.outcome}</dt><dd>{project.outcome[locale]}</dd></div>
         </dl>
         <ul className="stack" aria-label="Stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul>
-        <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">{t.source}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>
+        <div className="project-links">
+          {project.href && <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">{t.source}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>}
+          {project.demo && <a className="text-link" href={project.demo} target="_blank" rel="noopener noreferrer">{t.demo}<ArrowUpRight aria-hidden="true" /><span className="sr-only"> ({t.newTab})</span></a>}
+        </div>
       </div>
     </article>
   );
 
   const contactLinks: ContactLink[] = [
-    { key: 'email', title: t.emailMe, detail: profile.email, href: 'mailto:' + profile.email, kind: 'mail', icon: 'mail' },
+    { key: 'email', title: t.emailMe, detail: profile.email, href: profile.email, kind: 'copy', icon: 'mail' },
     { key: 'linkedin', title: 'LinkedIn', detail: 'in/levonghiahiep', href: profile.linkedin, kind: 'external', icon: 'linkedin' },
     { key: 'github', title: 'GitHub', detail: 'github.com/benhiepcse', href: profile.github, kind: 'external', icon: 'github' },
     { key: 'cv', title: t.cvCta, detail: 'PDF · resume.pdf', href: cvHref, kind: 'download', icon: 'cv' },
@@ -107,13 +124,7 @@ export function App() {
       <main id="main-content">
         {/* Home */}
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-backdrop" aria-hidden="true">
-            {threadsFailed
-              ? <div className="hero-fallback" />
-              : <WebThreads key={theme} lightMode={theme === 'light'} brightness={theme === 'dark' ? 0.6 : 0.9} opacity={theme === 'dark' ? 1 : 0.55} onUnavailable={() => setThreadsFailed(true)} />}
-            <div className="hero-scrim" />
-            <div className="grain" />
-          </div>
+          <HeroBackdrop theme={theme} />
           <div className="page hero-grid">
             <div className="hero-copy">
               <StatusChip>{t.availability}</StatusChip>
@@ -233,7 +244,7 @@ export function App() {
           <ContactLinks
             links={contactLinks}
             notify={setToast}
-            text={{ newTab: t.newTab, opening: t.opening, opened: t.opened, openingMail: t.openingMail, calling: t.calling, cvRequested: t.cvRequested }}
+            text={{ newTab: t.newTab, opening: t.opening, opened: t.opened, openingMail: t.openingMail, calling: t.calling, cvRequested: t.cvRequested, copyHint: t.copyHint, copied: t.emailCopied, copyFailed: t.copyFailed }}
           />
         </div>
         <div className="footer-note">
